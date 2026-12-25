@@ -4,6 +4,8 @@ const FILES = [
   "./",
   "./index.html",
   "./site-manifest.json",
+  "./app-192.png",
+  "./app-512.png",
   "./logo.png",
   "./banner.png",
   "./arena.png"
