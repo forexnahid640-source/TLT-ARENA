@@ -20,6 +20,12 @@ button:disabled{opacity:.5}
 .news{border-bottom:1px solid #444;padding:12px 0}
 img{max-width:100%;border-radius:8px}
 </style>
+<link rel="manifest" href="./manifest.json">
+<meta name="theme-color" content="#090909">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black">
+
 </head>
 <body>
 <div class="container">
@@ -167,6 +173,16 @@ db.auth.getSession().then(({data})=>{
  if(data.session)checkAdmin();
 });
 </script>
+
+<script>
+if ("serviceWorker" in navigator) {
+  window.addEventListener("load", () => {
+    navigator.serviceWorker.register("./service-worker.js")
+      .catch(error => console.error("Service Worker:", error));
+  });
+}
+</script>
+
 </body>
 </html>
 
