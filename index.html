@@ -71,7 +71,7 @@ nav a{margin-left:8px;font-size:10px}
  animation:splashText .7s ease 1.5s forwards;
 }
 @keyframes splashReveal{
- to{clip-path:circle(75% at 50% 50%)}
+ to{clip-path:circle(50% at 50% 50%)}
 }
 @keyframes splashLogoIn{
  from{transform:rotate(-180deg) scale(.5)}
@@ -143,13 +143,6 @@ nav a{margin-left:8px;font-size:10px}
 <footer>© 2026 TLT ARENA. All Rights Reserved.</footer>
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2">
-setTimeout(()=>{
- const splash=document.getElementById('tltSplash');
- if(splash){
-  splash.classList.add('splash-hide');
-  setTimeout(()=>splash.remove(),650);
- }
-},3500);
 \n</script>
 <script>
 const SUPABASE_URL="https://ijqjgtxagtcnlxymtbpw.supabase.co";
@@ -212,5 +205,23 @@ if("serviceWorker" in navigator){
  });
 }
 </script>
+
+<script>
+(function(){
+ let closed=false;
+ function closeSplash(){
+  if(closed) return;
+  closed=true;
+  const splash=document.getElementById('tltSplash');
+  if(splash){
+   splash.classList.add('splash-hide');
+   setTimeout(()=>splash.remove(),700);
+  }
+ }
+ window.addEventListener('load',()=>setTimeout(closeSplash,1800),{once:true});
+ setTimeout(closeSplash,5000);
+})();
+</script>
+
 </body>
 </html>
