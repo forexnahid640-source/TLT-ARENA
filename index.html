@@ -209,17 +209,29 @@ if("serviceWorker" in navigator){
 <script>
 (function(){
  let closed=false;
+ function speakWelcome(){
+  if(!('speechSynthesis' in window)) return;
+  const voice=new SpeechSynthesisUtterance(
+   "Welcome to the new TLT ARENA"
+  );
+  voice.lang="en-US";
+  voice.rate=0.95;
+  voice.pitch=0.75;
+  voice.volume=1;
+  window.speechSynthesis.cancel();
+  window.speechSynthesis.speak(voice);
+ }
  function closeSplash(){
-  if(closed) return;
+  if(closed)return;
   closed=true;
   const splash=document.getElementById('tltSplash');
   if(splash){
    splash.classList.add('splash-hide');
-   setTimeout(()=>splash.remove(),700);
+   setTimeout(()=>splash.remove(),550);
   }
  }
- window.addEventListener('load',()=>setTimeout(closeSplash,1800),{once:true});
- setTimeout(closeSplash,5000);
+ setTimeout(speakWelcome,250);
+ setTimeout(closeSplash,3800);
 })();
 </script>
 
