@@ -50,9 +50,47 @@ nav a{margin-left:8px;font-size:10px}
 .hero-image{width:100%}
 .cards,#news-list{grid-template-columns:1fr}
 }
-</style>
+
+#tltSplash{
+ position:fixed;inset:0;z-index:99999;
+ background:#080808;display:flex;
+ flex-direction:column;align-items:center;
+ justify-content:center;gap:18px;
+ transition:opacity .6s ease,visibility .6s ease;
+}
+#tltSplash.splash-hide{opacity:0;visibility:hidden}
+#tltSplash img{
+ width:145px;height:145px;object-fit:contain;
+ clip-path:circle(0% at 50% 50%);
+ animation:splashReveal 1.4s ease-out .2s forwards,
+ splashLogoIn 1.4s ease-out .2s forwards;
+}
+#tltSplash h2{
+ font-size:25px;font-weight:900;letter-spacing:4px;
+ color:white;opacity:0;
+ animation:splashText .7s ease 1.5s forwards;
+}
+@keyframes splashReveal{
+ to{clip-path:circle(75% at 50% 50%)}
+}
+@keyframes splashLogoIn{
+ from{transform:rotate(-180deg) scale(.5)}
+ to{transform:rotate(0) scale(1)}
+}
+@keyframes splashText{
+ to{opacity:1}
+}
+@media(prefers-reduced-motion:reduce){
+ #tltSplash img,#tltSplash h2{animation:none;opacity:1;clip-path:none}
+}
+\n</style>
 </head>
-<body>
+<body>\n
+<div id="tltSplash">
+ <img src="./logo.png" alt="TLT ARENA Logo">
+ <h2>TLT ARENA</h2>
+</div>
+
 <header>
 <div class="brand"><img src="logo.png" alt="TLT ARENA"><div class="logo">TLT ARENA</div></div>
 <nav><a href="#about">ABOUT</a><a href="#events">ARENA</a></nav>
@@ -104,7 +142,15 @@ nav a{margin-left:8px;font-size:10px}
 
 <footer>© 2026 TLT ARENA. All Rights Reserved.</footer>
 
-<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2">
+setTimeout(()=>{
+ const splash=document.getElementById('tltSplash');
+ if(splash){
+  splash.classList.add('splash-hide');
+  setTimeout(()=>splash.remove(),650);
+ }
+},3500);
+\n</script>
 <script>
 const SUPABASE_URL="https://ijqjgtxagtcnlxymtbpw.supabase.co";
 const SUPABASE_KEY="sb_publishable_UOtoQIN33lPy2AIMkRdeFQ_HxZRJHDZ";
