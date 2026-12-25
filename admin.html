@@ -59,6 +59,18 @@ img{max-width:100%;border-radius:8px}
 <button onclick="saveNews()">SAVE NEWS</button>
 <p id="message"></p>
 </div>
+
+<div class="card" id="bannerUpload">
+<h2>Upload Website Banner</h2>
+<input id="bannerTitle" placeholder="Banner Title">
+<textarea id="bannerDescription" rows="3" placeholder="Banner Description"></textarea>
+<input id="bannerLink" type="url" placeholder="Banner Click Link (optional)">
+<input id="bannerFile" type="file" accept="image/*">
+<button onclick="uploadBanner()">UPLOAD BANNER</button>
+<p id="bannerMessage"></p>
+<div id="bannerPreview"></div>
+<button id="copyBannerURL" class="hidden" onclick="copyBannerURL()">COPY IMAGE URL</button>
+</div>
 <div class="card">
 <h2>Manage News</h2>
 <div id="newsList"></div>
@@ -162,6 +174,61 @@ async function deleteNews(id){
  const {error}=await db.from("news").delete().eq("id",id);
  if(error){alert(error.message);return;}
  loadNews();
+}
+
+
+async function uploadBanner(){
+ const message=document.getElementById("bannerMessage");
+ const file=document.getElementById("bannerFile").files[0];
+ const title=document.getElementById("bannerTitle").value.trim();
+ const description=document.getElementById("bannerDescription").value.trim();
+ const target=document.getElementById("bannerLink").value.trim();
+
+ if(!file){message.textContent="Please choose a banner image.";return;}
+ if(!file.type.startsWith("image/")||file.size>5*1024*1024){
+  message.textContent="Choose an image under 5 MB.";return;
+ }
+
+ message.textContent="Uploading banner...";
+ const safeName=file.name.replace(/[^a-zA-Z0-9._-]/g,"_");
+ const path="banners/"+crypto.randomUUID()+"-"+safeName;
+
+ const {error}=await db.storage.from("news-images").upload(path,file);
+ if(error){message.textContent="Upload failed: "+error.message;return;}
+
+ const url=db.storage.from("news-images").getPublicUrl(path).data.publicUrl;
+
+ const preview=document.getElementById("bannerPreview");
+ preview.innerHTML="";
+ const heading=document.createElement("h3");
+ heading.textContent=title||"Banner Preview";
+ const img=document.createElement("img");
+ img.src=url;
+ img.alt=title||"Website Banner";
+ img.style.width="100%";
+ img.style.marginTop="12px";
+ const desc=document.createElement("p");
+ desc.textContent=description;
+ const link=document.createElement("p");
+ link.textContent=target?"Click link: "+target:"No click link added.";
+ const urlText=document.createElement("p");
+ urlText.textContent=url;
+ urlText.style.wordBreak="break-all";
+ preview.append(heading,img,desc,link,urlText);
+
+ window.latestBannerURL=url;
+ document.getElementById("copyBannerURL").classList.remove("hidden");
+ message.textContent="Banner image uploaded successfully!";
+}
+
+async function copyBannerURL(){
+ if(!window.latestBannerURL)return;
+ try{
+  await navigator.clipboard.writeText(window.latestBannerURL);
+  document.getElementById("bannerMessage").textContent="Image URL copied!";
+ }catch(e){
+  document.getElementById("bannerMessage").textContent="Copy failed. Select the URL from the preview.";
+ }
 }
 
 async function logoutAdmin(){
