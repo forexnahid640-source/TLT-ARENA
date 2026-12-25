@@ -31,6 +31,13 @@ header{padding:0 5%}nav a{margin-left:9px;font-size:11px}
 .cards{grid-template-columns:1fr}
 }
 </style>
+
+<link rel="manifest" href="./site-manifest.json">
+<meta name="theme-color" content="#080808">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black">
+
 </head>
 <body>
 <header>
@@ -63,5 +70,47 @@ header{padding:0 5%}nav a{margin-left:9px;font-size:11px}
 </section>
 </main>
 <footer>© 2026 TLT ARENA. All Rights Reserved.</footer>
+
+<script>
+if ("serviceWorker" in navigator) {
+  window.addEventListener("load", () => {
+    navigator.serviceWorker.register("./site-worker.js")
+      .catch(error => console.error("PWA registration:", error));
+  });
+}
+</script>
+\n
+<script>
+let deferredInstallPrompt;
+
+window.addEventListener("beforeinstallprompt", (event) => {
+  event.preventDefault();
+  deferredInstallPrompt = event;
+
+  if (document.getElementById("tlt-install-banner")) return;
+
+  const banner = document.createElement("div");
+  banner.id = "tlt-install-banner";
+  banner.style.cssText = "position:fixed;top:12px;left:12px;right:12px;z-index:99999;background:#171717;color:white;padding:15px;border:1px solid #555;border-radius:12px;display:flex;align-items:center;justify-content:space-between;gap:12px;box-shadow:0 4px 18px #000";
+  banner.innerHTML = '<span><b>TLT ARENA</b><br><small>Install our app on your phone</small></span><button id="tlt-install-button" style="background:white;color:black;border:0;padding:11px 16px;border-radius:7px;font-weight:bold">Install App</button><button id="tlt-install-close" style="background:transparent;color:white;border:0;font-size:20px">×</button>';
+
+  document.body.appendChild(banner);
+
+  document.getElementById("tlt-install-button").addEventListener("click", async () => {
+    deferredInstallPrompt.prompt();
+    await deferredInstallPrompt.userChoice;
+    deferredInstallPrompt = null;
+    banner.remove();
+  });
+
+  document.getElementById("tlt-install-close").addEventListener("click", () => banner.remove());
+});
+
+window.addEventListener("appinstalled", () => {
+  const banner = document.getElementById("tlt-install-banner");
+  if (banner) banner.remove();
+});
+</script>
+
 </body>
 </html>
