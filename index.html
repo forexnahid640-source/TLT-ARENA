@@ -52,43 +52,60 @@ nav a{margin-left:8px;font-size:10px}
 }
 
 #tltSplash{
- position:fixed;inset:0;z-index:99999;
- background:#080808;display:flex;
- flex-direction:column;align-items:center;
+ position:fixed;inset:0;z-index:99999;background:#080808;
+ display:flex;flex-direction:column;align-items:center;
  justify-content:center;gap:18px;
- transition:opacity .6s ease,visibility .6s ease;
+ transition:opacity .5s ease,visibility .5s ease;
 }
 #tltSplash.splash-hide{opacity:0;visibility:hidden}
-#tltSplash img{
+#tltSplash .splash-logo-wrap{
+ position:relative;width:145px;height:145px;
+ border-radius:50%;display:grid;place-items:center;
+}
+#tltSplash .splash-logo-wrap:before{
+ content:"";position:absolute;inset:-7px;border-radius:50%;
+ border:3px solid #a855f7;
+ animation:splashGlow .9s ease-in-out infinite alternate;
+}
+#tltSplash .splash-logo-wrap img{
  width:145px;height:145px;object-fit:contain;
- clip-path:circle(0% at 50% 50%);
- animation:splashReveal 1.4s ease-out .2s forwards,
- splashLogoIn 1.4s ease-out .2s forwards;
+ border-radius:50%;clip-path:circle(0% at 50% 50%);
+ animation:splashReveal 1.2s ease-out .1s forwards,
+ splashLogoIn 1.2s ease-out .1s forwards;
 }
 #tltSplash h2{
  font-size:25px;font-weight:900;letter-spacing:4px;
  color:white;opacity:0;
- animation:splashText .7s ease 1.5s forwards;
+ animation:splashText .7s ease 1.2s forwards;
 }
-@keyframes splashReveal{
- to{clip-path:circle(50% at 50% 50%)}
+#tltSplash h2 .arena-word{color:#a855f7}
+#tltSplash .voice-hint{
+ color:#aaa;font-size:11px;letter-spacing:2px;
+ margin-top:8px;
 }
+@keyframes splashReveal{to{clip-path:circle(50% at 50% 50%)}}
 @keyframes splashLogoIn{
  from{transform:rotate(-180deg) scale(.5)}
  to{transform:rotate(0) scale(1)}
 }
-@keyframes splashText{
- to{opacity:1}
+@keyframes splashGlow{
+ from{box-shadow:0 0 5px #8b2cff,0 0 10px #8b2cff}
+ to{box-shadow:0 0 20px #a855f7,0 0 38px #8b2cff}
 }
+@keyframes splashText{to{opacity:1}}
 @media(prefers-reduced-motion:reduce){
- #tltSplash img,#tltSplash h2{animation:none;opacity:1;clip-path:none}
+ #tltSplash .splash-logo-wrap:before,
+ #tltSplash .splash-logo-wrap img,#tltSplash h2{
+  animation:none;opacity:1;clip-path:circle(50% at 50% 50%)
+ }
 }
-\n</style>
+</style>
 </head>
 <body>\n
 <div id="tltSplash">
- <img src="./logo.png" alt="TLT ARENA Logo">
- <h2>TLT ARENA</h2>
+<div class="splash-logo-wrap"><img src="./logo.png" alt="TLT ARENA Logo"></div>
+<h2><span>TLT</span> <span class="arena-word">ARENA</span></h2>
+<div class="voice-hint">TAP TO ENABLE VOICE</div>
 </div>
 
 <header>
@@ -201,37 +218,44 @@ loadNews();
 
 if("serviceWorker" in navigator){
  window.addEventListener("load",()=>{
-  navigator.serviceWorker.register("./site-worker.js").catch(console.error);
+  navigator.serviceWorker.register("./site-worker.js",{updateViaCache:"none"}).then(reg=>reg.update()).catch(console.error);
  });
 }
 </script>
 
 <script>
 (function(){
- let closed=false;
+ let closed=false, spoken=false;
  function speakWelcome(){
-  if(!('speechSynthesis' in window)) return;
-  const voice=new SpeechSynthesisUtterance(
-   "Welcome to the new TLT ARENA"
-  );
-  voice.lang="en-US";
-  voice.rate=0.95;
-  voice.pitch=0.75;
-  voice.volume=1;
+  if(spoken || !('speechSynthesis' in window) ||
+     typeof SpeechSynthesisUtterance === 'undefined') return;
+  spoken=true;
   window.speechSynthesis.cancel();
-  window.speechSynthesis.speak(voice);
+  const msg=new SpeechSynthesisUtterance("Welcome to the new TLT ARENA.");
+  msg.lang="en-US";
+  msg.rate=0.92;
+  msg.pitch=0.78;
+  msg.volume=1;
+  const voices=window.speechSynthesis.getVoices();
+  const english=voices.find(v=>v.lang && v.lang.toLowerCase().startsWith("en"));
+  if(english) msg.voice=english;
+  window.speechSynthesis.speak(msg);
  }
  function closeSplash(){
   if(closed)return;
   closed=true;
-  const splash=document.getElementById('tltSplash');
+  const splash=document.getElementById("tltSplash");
   if(splash){
-   splash.classList.add('splash-hide');
+   splash.classList.add("splash-hide");
    setTimeout(()=>splash.remove(),550);
   }
  }
- setTimeout(speakWelcome,250);
- setTimeout(closeSplash,3800);
+ const splash=document.getElementById("tltSplash");
+ if(splash){
+  splash.addEventListener("pointerdown",speakWelcome,{once:true});
+ }
+ setTimeout(speakWelcome,500);
+ setTimeout(closeSplash,4000);
 })();
 </script>
 
