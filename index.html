@@ -1,0 +1,67 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>TLT ARENA | Official Esports</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{background:#080808;color:white;font-family:Arial,sans-serif}
+header{height:75px;display:flex;align-items:center;justify-content:space-between;padding:0 6%;border-bottom:1px solid #333}
+.logo{font-size:25px;font-weight:900;letter-spacing:2px}
+nav a{color:white;text-decoration:none;margin-left:20px;font-size:14px}
+.hero{padding:55px 6%;min-height:390px;display:flex;align-items:center;justify-content:space-between;gap:25px;background:linear-gradient(110deg,#050505,#202020)}
+.hero-text{max-width:500px}
+.hero-text small{letter-spacing:4px;color:#aaa}
+h1{font-size:clamp(35px,7vw,65px);margin:18px 0;line-height:1.05}
+.hero-text p{color:#bbb;line-height:1.7}
+.hero-image{width:42%;min-height:250px;border:1px solid #555;background:linear-gradient(135deg,#333,#080808);display:flex;align-items:center;justify-content:center;text-align:center;padding:20px}
+.btn{display:inline-block;background:white;color:black;text-decoration:none;padding:14px 23px;margin-top:24px;font-weight:bold}
+section{padding:45px 6%}
+h2{font-size:27px;margin-bottom:12px}
+.sub{color:#999;margin-bottom:25px}
+.cards{display:grid;grid-template-columns:repeat(2,1fr);gap:15px}
+.card{border:1px solid #333;padding:25px;background:#111;min-height:120px}
+.card p{color:#aaa;margin-top:10px;font-size:14px}
+footer{text-align:center;border-top:1px solid #333;padding:25px;color:#888;font-size:13px}
+@media(max-width:600px){
+header{padding:0 5%}nav a{margin-left:9px;font-size:11px}
+.hero{flex-direction:column;align-items:stretch;padding:40px 6%}
+.hero-image{width:100%;min-height:170px}
+.cards{grid-template-columns:1fr}
+}
+</style>
+</head>
+<body>
+<header>
+<div class="logo">TLT ARENA</div>
+<nav><a href="#about">ABOUT</a><a href="#events">EVENTS</a></nav>
+</header>
+<main>
+<div class="hero">
+<div class="hero-text">
+<small>THE HOME OF ESPORTS</small>
+<h1>WELCOME TO THE NEW TLT ARENA</h1>
+<p>Your destination for Free Fire esports, tournaments, teams and live matches.</p>
+<a class="btn" href="#events">EXPLORE ARENA</a>
+</div>
+<div class="hero-image"><strong>TLT ARENA<br>WELCOME BANNER</strong></div>
+</div>
+<section id="about">
+<h2>ABOUT TLT ARENA</h2>
+<p class="sub">A home for competitive Free Fire esports.</p>
+</section>
+<section id="events">
+<h2>EXPLORE ARENA</h2>
+<p class="sub">Our esports activities</p>
+<div class="cards">
+<div class="card"><h3>TOURNAMENTS</h3><p>Coming Soon</p></div>
+<div class="card"><h3>LIVE MATCHES</h3><p>Coming Soon</p></div>
+<div class="card"><h3>ESPORTS NEWS</h3><p>Coming Soon</p></div>
+<div class="card"><h3>RECRUITMENT</h3><p>Coming Soon</p></div>
+</div>
+</section>
+</main>
+<footer>© 2026 TLT ARENA. All Rights Reserved.</footer>
+</body>
+</html>
