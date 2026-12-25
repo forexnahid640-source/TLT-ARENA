@@ -1,0 +1,172 @@
+
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>TLT ARENA Admin</title>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#090909;color:white;font-family:Arial,sans-serif;padding:20px}
+.container{max-width:650px;margin:auto}
+h1{color:white;text-align:center}
+.card{background:#171717;padding:20px;border-radius:12px;margin:15px 0}
+input,textarea,select,button{width:100%;padding:13px;margin:8px 0;border-radius:7px;border:1px solid #444;background:#252525;color:white}
+button{background:white;color:black;font-weight:bold;border:0}
+button:disabled{opacity:.5}
+.hidden{display:none}
+.news{border-bottom:1px solid #444;padding:12px 0}
+img{max-width:100%;border-radius:8px}
+</style>
+</head>
+<body>
+<div class="container">
+<h1>TLT ARENA</h1>
+<p style="text-align:center">ADMIN DASHBOARD</p>
+
+<div class="card" id="login">
+<h2>Admin Login</h2>
+<input id="email" type="email" placeholder="Admin Email">
+<input id="password" type="password" placeholder="Password">
+<button onclick="loginAdmin()">LOGIN</button>
+<p id="loginMsg"></p>
+</div>
+
+<div id="panel" class="hidden">
+<div class="card">
+<h2>Publish News</h2>
+<input id="title" placeholder="News Title">
+<input id="summary" placeholder="Short Summary">
+<textarea id="content" rows="6" placeholder="News Details"></textarea>
+<input id="image" type="file" accept="image/*">
+<select id="category">
+<option>Esports News</option>
+<option>Tournament</option>
+<option>Free Fire Update</option>
+</select>
+<select id="status">
+<option value="draft">Draft</option>
+<option value="published">Publish</option>
+</select>
+<button onclick="saveNews()">SAVE NEWS</button>
+<p id="message"></p>
+</div>
+<div class="card">
+<h2>Manage News</h2>
+<div id="newsList"></div>
+</div>
+<button onclick="logoutAdmin()">LOGOUT</button>
+</div>
+</div>
+
+<script>
+const SUPABASE_URL = "https://ijqjgtxagtcnlxymtbpw.supabase.co";
+const SUPABASE_KEY = "sb_publishable_UOtoQIN33lPy2AIMkRdeFQ_HxZRJHDZ";
+
+const db = window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY);
+
+async function loginAdmin(){
+ const email=document.getElementById("email").value;
+ const password=document.getElementById("password").value;
+ const {data,error}=await db.auth.signInWithPassword({email,password});
+ document.getElementById("loginMsg").textContent=error?error.message:"";
+ if(!error) await checkAdmin();
+}
+
+async function checkAdmin(){
+ const {data:{user}}=await db.auth.getUser();
+ if(!user)return;
+ const {data,error}=await db.from("admin_users").select("user_id").eq("user_id",user.id).maybeSingle();
+ if(error||!data){
+  document.getElementById("loginMsg").textContent="Admin access denied.";
+  await db.auth.signOut();
+  return;
+ }
+ document.getElementById("login").classList.add("hidden");
+ document.getElementById("panel").classList.remove("hidden");
+ loadNews();
+}
+
+async function saveNews(){
+ const message=document.getElementById("message");
+ message.textContent="Saving...";
+ const title=document.getElementById("title").value.trim();
+ if(!title){message.textContent="Enter a title.";return;}
+ const file=document.getElementById("image").files[0];
+ let image_url=null;
+ if(file){
+  if(!file.type.startsWith("image/")||file.size>5*1024*1024){
+   message.textContent="Choose an image under 5 MB.";return;
+  }
+  const path=crypto.randomUUID()+"-"+file.name.replace(/[^a-zA-Z0-9._-]/g,"_");
+  const {error}=await db.storage.from("news-images").upload(path,file);
+  if(error){message.textContent=error.message;return;}
+  image_url=db.storage.from("news-images").getPublicUrl(path).data.publicUrl;
+ }
+ const status=document.getElementById("status").value;
+ const {error}=await db.from("news").insert({
+  title,
+  summary:document.getElementById("summary").value,
+  content:document.getElementById("content").value,
+  category:document.getElementById("category").value,
+  status,
+  image_url,
+  published_at:status==="published"?new Date().toISOString():null
+ });
+ if(error){message.textContent=error.message;return;}
+ message.textContent="News saved successfully!";
+ document.getElementById("title").value="";
+ document.getElementById("summary").value="";
+ document.getElementById("content").value="";
+ document.getElementById("image").value="";
+ await loadNews();
+}
+
+async function loadNews(){
+ const {data,error}=await db.from("news").select("*").order("created_at",{ascending:false});
+ const list=document.getElementById("newsList");
+ if(error){list.textContent=error.message;return;}
+ list.innerHTML="";
+ data.forEach(n=>{
+  const div=document.createElement("div");
+  div.className="news";
+  const heading=document.createElement("strong");
+  heading.textContent=n.title;
+  const status=document.createElement("p");
+  status.textContent=n.status;
+  div.append(heading,status);
+  if(n.image_url){
+   const img=document.createElement("img");
+   img.src=n.image_url;
+   img.alt=n.title;
+   div.append(img);
+  }
+  const del=document.createElement("button");
+  del.textContent="DELETE";
+  del.onclick=()=>deleteNews(n.id);
+  div.append(del);
+  list.append(div);
+ });
+}
+
+async function deleteNews(id){
+ if(!confirm("Delete this news?"))return;
+ const {error}=await db.from("news").delete().eq("id",id);
+ if(error){alert(error.message);return;}
+ loadNews();
+}
+
+async function logoutAdmin(){
+ await db.auth.signOut();
+ location.reload();
+}
+
+db.auth.getSession().then(({data})=>{
+ if(data.session)checkAdmin();
+});
+</script>
+</body>
+</html>
+
