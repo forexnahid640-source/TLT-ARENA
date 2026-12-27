@@ -467,8 +467,9 @@ document.querySelectorAll('#tournamentMenu div').forEach(item=>{
 </div></div>
 <script id="tlt-visitor-system">
 let tltUser=null;
+const TLT_API='https://d40823b761e529.app.lhr.life';
 async function tltReq(path,data){
- const r=await fetch(path,{method:data?'POST':'GET',credentials:'same-origin',
+ const r=await fetch(TLT_API+path,{method:data?'POST':'GET',credentials:'include',
  headers:data?{'Content-Type':'application/json'}:{},body:data?JSON.stringify(data):undefined});
  const x=await r.json();if(!r.ok)throw Error(x.error||'Request failed');return x;
 }

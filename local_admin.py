@@ -46,6 +46,9 @@ class Handler(SimpleHTTPRequestHandler):
         raw=json.dumps(obj,ensure_ascii=False).encode()
         self.send_response(code)
         self.send_header("Content-Type","application/json; charset=utf-8")
+        self.send_header("Access-Control-Allow-Origin","https://forexnahid640-source.github.io")
+        self.send_header("Access-Control-Allow-Credentials","true")
+        self.send_header("Vary","Origin")
         self.send_header("Content-Length",str(len(raw)))
         if extra:
             for k,v in extra.items(): self.send_header(k,v)
@@ -61,8 +64,12 @@ class Handler(SimpleHTTPRequestHandler):
     def secure(self):
         return self.headers.get("X-Forwarded-Proto","").lower()=="https"
     def setcookie(self,name,value,age):
-        s=f"{name}={value}; Path=/; HttpOnly; SameSite=Lax; Max-Age={age}"
-        if self.secure(): s+="; Secure"
+        s=f"{name}={value}; Path=/; HttpOnly; Max-Age={age}"
+        if name=="tltvisitor":
+            s+="; SameSite=None; Secure"
+        else:
+            s+="; SameSite=Lax"
+            if self.secure(): s+="; Secure"
         return s
     def visitor(self):
         t=self.cookie("tltvisitor")
@@ -74,6 +81,14 @@ class Handler(SimpleHTTPRequestHandler):
         return dict(row) if row and row["active"] else None
     def admin(self):
         return self.cookie("tltadmin") in ADMIN_SESSIONS
+    def do_OPTIONS(self):
+        self.send_response(204)
+        self.send_header("Access-Control-Allow-Origin","https://forexnahid640-source.github.io")
+        self.send_header("Access-Control-Allow-Credentials","true")
+        self.send_header("Access-Control-Allow-Methods","GET, POST, OPTIONS")
+        self.send_header("Access-Control-Allow-Headers","Content-Type")
+        self.send_header("Access-Control-Max-Age","600")
+        self.end_headers()
     def do_GET(self):
         path=self.path.split("?",1)[0]
         if path=="/api/me":
