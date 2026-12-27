@@ -365,7 +365,7 @@ async function loadNews(){
  const list=document.getElementById('news-list');
  list.innerHTML='<p class="sub">নিউজ লোড হচ্ছে...</p>';
  try{
-  const r=await fetch('/api/public-news'); const data=await r.json();
+  const r=await fetch('./news.json'); const data=await r.json();
   if(!r.ok) throw Error('Could not load news');
   if(!data.length){list.innerHTML='<p class="sub">এখনো কোনো Published News নেই।</p>';return;}
   list.innerHTML=data.map((n,i)=>`<article class="news-card" data-index="${i}">
@@ -489,7 +489,7 @@ async function tltRegister(){try{await tltReq('/api/register',{username:document
 async function tltLogout(){await tltReq('/api/visitor-logout',{});await tltRefresh();document.getElementById('tlt-auth-msg').textContent='Logged out';}
 function tltRequire(){if(tltUser)return true;tltOpenAuth();document.getElementById('tlt-auth-msg').textContent='এই অপশন ব্যবহার করতে Login করতে হবে।';return false;}
 const tltOldShowNews=window.showNews;
-window.showNews=async function(){if(!tltRequire())return;return tltOldShowNews();};
+window.showNews=async function(){return tltOldShowNews();};
 const tltOldShowInfo=window.showInfo;
 window.showInfo=function(title,content,link){if(!tltRequire())return;return tltOldShowInfo(title,content,link);};
 const tltOldToggle=window.toggleTournamentMenu;
