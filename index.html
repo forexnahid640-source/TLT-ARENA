@@ -501,5 +501,21 @@ document.addEventListener('click',function(e){
 tltRefresh();
 </script>
 
+
+<style>
+#tlt-admin-open{display:none;position:fixed;right:12px;top:62px;z-index:9998;background:white;color:black;padding:10px;border-radius:8px}
+#tlt-admin-modal{display:none;position:fixed;inset:0;z-index:10001;background:#000e;padding:12px}
+#tlt-admin-frame{width:100%;height:calc(100% - 48px);border:0;background:#07110c}
+</style>
+<button id="tlt-admin-open" onclick="document.getElementById('tlt-admin-modal').style.display='block'">ADMIN DASHBOARD</button>
+<div id="tlt-admin-modal"><button onclick="document.getElementById('tlt-admin-modal').style.display='none'">CLOSE</button><iframe id="tlt-admin-frame" title="TLT Admin"></iframe></div>
+<script>
+(function(){
+ const b=document.getElementById('tlt-admin-open'),m=document.getElementById('tlt-admin-modal'),f=document.getElementById('tlt-admin-frame');
+ function launch(){if(!f.src)f.src=TLT_API+'/admin.html';m.style.display='block';}
+ window.addEventListener('keydown',e=>{if(e.altKey&&e.shiftKey&&e.key.toLowerCase()==='a'){e.preventDefault();launch();}});
+ window.addEventListener('message',e=>{if(e.origin===new URL(TLT_API).origin&&e.data==='TLT_ADMIN_AUTH')b.style.display='block';});
+})();
+</script>
 </body>
 </html>

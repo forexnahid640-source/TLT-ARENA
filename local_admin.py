@@ -65,7 +65,7 @@ class Handler(SimpleHTTPRequestHandler):
         return self.headers.get("X-Forwarded-Proto","").lower()=="https"
     def setcookie(self,name,value,age):
         s=f"{name}={value}; Path=/; HttpOnly; Max-Age={age}"
-        if name=="tltvisitor":
+        if name in ("tltvisitor","tltadmin"):
             s+="; SameSite=None; Secure"
         else:
             s+="; SameSite=Lax"
