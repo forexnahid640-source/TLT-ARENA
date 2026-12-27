@@ -231,6 +231,38 @@ section{background:transparent !important}
  object-fit:cover;
 }
 
+
+/* ALWAYS ON LIVE INDICATOR */
+.live-heading{
+ display:flex;
+ align-items:center;
+ justify-content:space-between;
+ gap:8px;
+ flex-wrap:wrap;
+}
+.live-indicator{
+ display:inline-flex;
+ align-items:center;
+ gap:6px;
+ color:#ff2525;
+ font-size:11px;
+ font-weight:900;
+ letter-spacing:1px;
+}
+.live-indicator i{
+ display:inline-block;
+ width:9px;
+ height:9px;
+ border-radius:50%;
+ background:#ff1717;
+ box-shadow:0 0 7px #ff1717,0 0 15px #ff1717;
+ animation:liveBlink .9s infinite;
+}
+@keyframes liveBlink{
+ 0%,100%{opacity:1;box-shadow:0 0 7px #ff1717,0 0 15px #ff1717}
+ 50%{opacity:.22;box-shadow:0 0 2px #ff1717}
+}
+
 </style>
 </head>
 <body>\n
@@ -278,7 +310,7 @@ section{background:transparent !important}
 </div>
 <div class="card arrow-card"><h3>OFFICIAL FACEBOOK</h3><p>Visit our official Facebook page.</p><button type="button" class="tournament-arrow" onclick="showInfo('FACEBOOK','Our official Facebook page is coming soon.')" aria-label="Open Facebook">→</button></div>
 <div class="card arrow-card"><h3>OFFICIAL YOUTUBE</h3><p>Visit our official YouTube channel.</p><button type="button" class="tournament-arrow" onclick="showInfo('YOUTUBE','Our official YouTube channel is coming soon.')" aria-label="Open YouTube">→</button></div>
-<div class="card arrow-card"><h3>LIVE MATCHES</h3><p>Live match information and streams.</p><button type="button" class="tournament-arrow" onclick="showInfo('LIVE MATCHES','এই মুহূর্তে কোনো লাইভ ম্যাচের লিংক যুক্ত করা নেই।')" aria-label="Open live matches">→</button></div>
+<div class="card arrow-card"><h3 class="live-heading">LIVE MATCHES <span class="live-indicator"><i></i> LIVE</span></h3><p>Live match information and streams.</p><button type="button" class="tournament-arrow" onclick="showInfo('LIVE MATCHES','এই মুহূর্তে কোনো লাইভ ম্যাচের লিংক যুক্ত করা নেই।')" aria-label="Open live matches">→</button></div>
 <div class="card arrow-card"><h3>RECRUITMENT</h3><p>Information about joining our esports team.</p><button type="button" class="tournament-arrow" onclick="showInfo('RECRUITMENT','THE LEGENDARY TITANS / TLT ARENA-তে যোগদানের বিষয়ে বিস্তারিত তথ্য শীঘ্রই যুক্ত করা হবে।')" aria-label="Open recruitment">→</button></div>
 </div>
 </section>
