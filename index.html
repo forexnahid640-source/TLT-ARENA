@@ -164,6 +164,31 @@ section{background:transparent !important}
 }
 #tltSplash h2 .arena-word{color:#00ff66 !important}
 
+
+/* TOURNAMENT DROPDOWN */
+.tournament-card{position:relative;padding-bottom:55px}
+.tournament-arrow{
+ position:absolute;right:14px;bottom:12px;
+ width:38px;height:32px;margin:0;
+ background:#00ed65;color:#001b09;
+ border:0;border-radius:6px;
+ font-size:23px;font-weight:bold;
+ cursor:pointer;
+}
+.tournament-menu{
+ display:none;margin-top:15px;
+ border:1px solid #00ff66;
+ background:#00200c;
+ box-shadow:0 0 15px rgba(0,255,80,.3);
+}
+.tournament-menu.show{display:block}
+.tournament-menu div{
+ padding:13px;border-bottom:1px solid #176b35;
+ color:white;font-weight:bold;cursor:pointer;
+}
+.tournament-menu div:last-child{border-bottom:0}
+.tournament-menu div:active{background:#006b2b}
+
 </style>
 </head>
 <body>\n
@@ -199,7 +224,16 @@ section{background:transparent !important}
 <p class="sub">Choose a section to explore.</p>
 <div class="cards">
 <div class="card" onclick="showNews()"><h3>ESPORTS NEWS</h3><p>Read the latest esports news and announcements.</p></div>
-<div class="card" onclick="showInfo('TOURNAMENT SLOTS','স্লট বুকিংয়ের জন্য WhatsApp-এ যোগাযোগ করুন।','https://wa.me/8801623991043')"><h3>TOURNAMENT SLOTS</h3><p>Contact us to book your tournament slot.</p></div>
+<div class="card tournament-card">
+<h3>TOURNAMENT SLOTS</h3>
+<p>Choose your tournament mode.</p>
+<button class="tournament-arrow" onclick="toggleTournamentMenu(event)" aria-label="Show tournament modes">→</button>
+<div id="tournamentMenu" class="tournament-menu">
+<div onclick="showInfo('BR RANK','Battle Royale Rank selected.')">BR RANK</div>
+<div onclick="showInfo('CS RANK','CS Rank selected.')">CS RANK</div>
+<div onclick="showInfo('LONE WOLF','Lone Wolf selected.')">LONE WOLF</div>
+</div>
+</div>
 <div class="card" onclick="showInfo('FACEBOOK','Our official Facebook page is coming soon.')"><h3>OFFICIAL FACEBOOK</h3><p>Visit our official Facebook page.</p></div>
 <div class="card" onclick="showInfo('YOUTUBE','Our official YouTube channel is coming soon.')"><h3>OFFICIAL YOUTUBE</h3><p>Visit our official YouTube channel.</p></div>
 <div class="card" onclick="showInfo('LIVE MATCHES','এই মুহূর্তে কোনো লাইভ ম্যাচের লিংক যুক্ত করা নেই।')"><h3>LIVE MATCHES</h3><p>Live match information and streams.</p></div>
@@ -322,6 +356,19 @@ if("serviceWorker" in navigator){
  setTimeout(speakWelcome,500);
  setTimeout(closeSplash,4000);
 })();
+</script>
+
+
+<script>
+function toggleTournamentMenu(event){
+ event.stopPropagation();
+ document.getElementById('tournamentMenu').classList.toggle('show');
+}
+document.querySelectorAll('#tournamentMenu div').forEach(item=>{
+ item.addEventListener('click',()=>{
+  document.getElementById('tournamentMenu').classList.remove('show');
+ });
+});
 </script>
 
 </body>
