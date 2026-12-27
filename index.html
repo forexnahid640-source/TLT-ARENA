@@ -369,7 +369,7 @@ async function loadNews(){
   if(!r.ok) throw Error('Could not load news');
   if(!data.length){list.innerHTML='<p class="sub">এখনো কোনো Published News নেই।</p>';return;}
   list.innerHTML=data.map((n,i)=>`<article class="news-card" data-index="${i}">
-  ${n.image_url?'<img src="'+escapeHTML(n.image_url)+'" alt="News image">':''}
+  ${n.image_url?'<img src="'+escapeHTML(n.image_url)+'" alt="News image">':''}${n.video_url?'<video controls playsinline preload="metadata" onclick="event.stopPropagation()" style="width:100%;max-height:240px;background:#000"><source src="'+escapeHTML(n.video_url)+'" type="video/mp4"></video>':''}
   <h3>${escapeHTML(n.title)}</h3><p>${escapeHTML(n.description||'সম্পূর্ণ খবর পড়তে ক্লিক করুন।')}</p></article>`).join('');
   list.querySelectorAll('.news-card').forEach(card=>card.addEventListener('click',()=>openNews(data[Number(card.dataset.index)])));
  }catch(e){list.innerHTML='<p class="sub">News loading failed.</p>';}
@@ -517,5 +517,30 @@ tltRefresh();
  window.addEventListener('message',e=>{if(e.origin===new URL(TLT_API).origin&&e.data==='TLT_ADMIN_AUTH')b.style.display='block';});
 })();
 </script>
+
+<!-- TLT PUBLIC ACCESS PATCH -->
+<style>
+.account-option,.account-menu,.auth-required,.signup-option,
+.login-option,[id*="signup" i],[id*="register" i],
+[id*="account" i],[class*="signup" i],[class*="register" i]{
+ display:none!important;
+}
+</style>
+<script>
+(function(){
+ const hide=()=>{
+  document.querySelectorAll('a,button,[role="button"]').forEach(el=>{
+   if(el.closest('#admin,[id*="admin" i],[class*="admin" i]')) return;
+   const t=(el.innerText||el.textContent||'').trim().toLowerCase();
+   if(/^(account|my account|sign ?up|register|login|log in|logout|log out)$/.test(t))
+    el.style.display='none';
+  });
+ };
+ hide();
+ new MutationObserver(hide).observe(document.documentElement,{childList:true,subtree:true});
+ window.TLT_PUBLIC_ACCESS=true;
+})();
+</script>
+
 </body>
 </html>
