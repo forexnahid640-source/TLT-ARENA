@@ -1,255 +1,164 @@
-
-
 <!DOCTYPE html>
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>TLT ARENA Admin</title>
-<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>TLT Admin Panel</title>
 <style>
-*{box-sizing:border-box}
-body{margin:0;background:#090909;color:white;font-family:Arial,sans-serif;padding:20px}
-.container{max-width:650px;margin:auto}
-h1{color:white;text-align:center}
-.card{background:#171717;padding:20px;border-radius:12px;margin:15px 0}
-input,textarea,select,button{width:100%;padding:13px;margin:8px 0;border-radius:7px;border:1px solid #444;background:#252525;color:white}
-button{background:white;color:black;font-weight:bold;border:0}
-button:disabled{opacity:.5}
-.hidden{display:none}
-.news{border-bottom:1px solid #444;padding:12px 0}
-img{max-width:100%;border-radius:8px}
+*{box-sizing:border-box}body{margin:0;background:#07110c;color:#effff4;font-family:Arial,sans-serif}
+header{padding:20px;background:#0b1d13;border-bottom:1px solid #1b8d4d;display:flex;justify-content:space-between;align-items:center}
+h1{font-size:22px;margin:0;color:#48f58a}button{cursor:pointer;border:0;border-radius:8px;padding:11px 15px;background:#19b85c;color:#001b0b;font-weight:bold}
+input,textarea,select{width:100%;padding:12px;margin:7px 0 14px;background:#10251a;color:white;border:1px solid #286b43;border-radius:8px}
+textarea{min-height:90px}label{font-size:13px;color:#9bd9b2}
+.wrap{max-width:1100px;margin:auto;padding:18px}.tabs{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:18px}
+.tabs button{background:#173323;color:#d9ffe6}.tabs button.active{background:#28d76f;color:#00230e}
+.panel,.item{background:#0d1c13;border:1px solid #214d32;border-radius:12px;padding:16px;margin-bottom:14px}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:12px}
+.item img{width:100%;max-height:170px;object-fit:cover;border-radius:8px}
+.item h3{color:#56ed91}.actions{display:flex;gap:8px;margin-top:12px}.danger{background:#b72c38;color:white}.secondary{background:#294b36;color:white}
+#app{display:none}.login{max-width:400px;margin:12vh auto;padding:24px;background:#0d1c13;border:1px solid #237847;border-radius:14px}
+.small{color:#9bb9a5;font-size:13px}.hidden{display:none}
 </style>
-<link rel="manifest" href="./manifest.json">
-<meta name="theme-color" content="#090909">
-<meta name="mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-status-bar-style" content="black">
-
 </head>
 <body>
-<div class="container">
-<h1>TLT ARENA</h1>
-<p style="text-align:center">ADMIN DASHBOARD</p>
-
-<div class="card" id="login">
-<h2>Admin Login</h2>
-<input id="email" type="email" placeholder="Admin Email">
-<input id="password" type="password" placeholder="Password">
-<button onclick="loginAdmin()">LOGIN</button>
-<p id="loginMsg"></p>
+<header><h1>TLT ADMIN PANEL</h1><button id="logout" class="hidden" onclick="logout()">LOGOUT</button></header>
+<div id="login" class="login">
+<h2>Admin Login</h2><label>ADMIN PASSWORD</label>
+<input id="password" type="password" placeholder="Enter admin password">
+<button onclick="login()">LOGIN</button><p id="loginmsg" class="small"></p>
 </div>
-
-<div id="panel" class="hidden">
-<div class="card">
-<h2>Publish News</h2>
-<input id="title" placeholder="News Title">
-<input id="summary" placeholder="Short Summary">
-<textarea id="content" rows="6" placeholder="News Details"></textarea>
-<input id="image" type="file" accept="image/*">
-<select id="category">
-<option>Esports News</option>
-<option>Tournament</option>
-<option>Free Fire Update</option>
-</select>
-<select id="status">
-<option value="draft">Draft</option>
-<option value="published">Publish</option>
-</select>
-<button onclick="saveNews()">SAVE NEWS</button>
-<p id="message"></p>
+<div id="app" class="wrap">
+<div class="tabs" id="tabs"></div>
+<div class="panel">
+<h2 id="sectionTitle">Craftland Maps</h2>
+<input id="editid" type="hidden">
+<label>Title / Name</label><input id="title" placeholder="Enter title or map name">
+<label>Description</label><textarea id="description" placeholder="Write description"></textarea>
+<div id="codebox"><label>Free Fire Map Code</label><input id="code" placeholder="Enter map code"></div>
+<div id="datebox"><label>Date</label><input id="date" type="date"><label>Time</label><input id="time" type="time"></div>
+<div id="linkbox"><label>Live Match / External Link</label><input id="link" placeholder="https://..."></div>
+<label>Image / Thumbnail (max 5MB)</label><input id="image" type="file" accept="image/png,image/jpeg,image/webp">
+<label>Current image URL (optional)</label><input id="imageurl" placeholder="./admin_uploads/...">
+<label>Status</label><select id="status"><option>Published</option><option>Draft</option><option>Live</option><option>Upcoming</option><option>Completed</option></select>
+<button onclick="saveItem()">SAVE</button> <button class="secondary" onclick="resetForm()">CLEAR</button>
+<p id="msg" class="small"></p>
 </div>
-
-<div class="card" id="bannerUpload">
-<h2>Upload Website Banner</h2>
-<input id="bannerTitle" placeholder="Banner Title">
-<textarea id="bannerDescription" rows="3" placeholder="Banner Description"></textarea>
-<input id="bannerLink" type="url" placeholder="Banner Click Link (optional)">
-<input id="bannerFile" type="file" accept="image/*">
-<button onclick="uploadBanner()">UPLOAD BANNER</button>
-<p id="bannerMessage"></p>
-<div id="bannerPreview"></div>
-<button id="copyBannerURL" class="hidden" onclick="copyBannerURL()">COPY IMAGE URL</button>
+<h2>Saved Items</h2><div id="items" class="grid"></div><div id="userPanel" style="display:none"><h2>REGISTERED USERS</h2><div id="userItems" class="grid"></div></div>
 </div>
-<div class="card">
-<h2>Manage News</h2>
-<div id="newsList"></div>
-</div>
-<button onclick="logoutAdmin()">LOGOUT</button>
-</div>
-</div>
-
 <script>
-const SUPABASE_URL = "https://ijqjgtxagtcnlxymtbpw.supabase.co";
-const SUPABASE_KEY = "sb_publishable_UOtoQIN33lPy2AIMkRdeFQ_HxZRJHDZ";
-
-const db = window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY);
-
-async function loginAdmin(){
- const email=document.getElementById("email").value;
- const password=document.getElementById("password").value;
- const {data,error}=await db.auth.signInWithPassword({email,password});
- document.getElementById("loginMsg").textContent=error?error.message:"";
- if(!error) await checkAdmin();
+const names={maps:"CRAFTLAND MISSION",banners:"BANNER MANAGEMENT",news:"NEWS MANAGEMENT",matches:"MATCH SCHEDULE",live:"LIVE MATCH MANAGEMENT",sitebanners:"WEBSITE BANNER IMAGES",users:"USER MANAGEMENT"};
+let current="maps", records={};
+const $=id=>document.getElementById(id);
+async function api(url,data){
+ const r=await fetch(url,{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(data||{})});
+ const x=await r.json();if(!r.ok)throw Error(x.error||"Request failed");return x;
 }
-
-async function checkAdmin(){
- const {data:{user}}=await db.auth.getUser();
- if(!user)return;
- const {data,error}=await db.from("admin_users").select("user_id").eq("user_id",user.id).maybeSingle();
- if(error||!data){
-  document.getElementById("loginMsg").textContent="Admin access denied.";
-  await db.auth.signOut();
+async function login(){
+ try{await api("/api/login",{password:$("password").value});$("login").style.display="none";$("app").style.display="block";$("logout").classList.remove("hidden");buildTabs();await load();}
+ catch(e){$("loginmsg").textContent=e.message;}
+}
+async function logout(){await api("/api/logout",{});location.reload();}
+function buildTabs(){
+ $("tabs").innerHTML=Object.entries(names).map(([k,v])=>`<button class="${k===current?'active':''}" onclick="switchTab('${k}')">${v}</button>`).join("");
+}
+async function switchTab(k){current=k;buildTabs();resetForm();await load();}
+function fields(){
+ $("sectionTitle").textContent=names[current];
+ $("codebox").style.display=current==="maps"?"block":"none";
+ $("datebox").style.display=current==="matches"?"block":"none";
+ $("linkbox").style.display=["live","banners","sitebanners"].includes(current)?"block":"none";
+}
+async function load(){
+ const editor=$("sectionTitle").parentElement;
+ const savedTitle=$("items").previousElementSibling;
+ if(current==="users"){
+  editor.style.display="none";
+  $("items").style.display="none";
+  savedTitle.style.display="none";
+  $("userPanel").style.display="block";
+  try{
+   const r=await fetch("/api/users");
+   if(!r.ok)throw Error("Could not load users. Check admin login.");
+   records.users=await r.json();
+   renderUsers();
+  }catch(e){$("userItems").textContent=e.message;}
   return;
  }
- document.getElementById("login").classList.add("hidden");
- document.getElementById("panel").classList.remove("hidden");
- loadNews();
-}
-
-async function saveNews(){
- const message=document.getElementById("message");
- message.textContent="Saving...";
- const title=document.getElementById("title").value.trim();
- if(!title){message.textContent="Enter a title.";return;}
- const file=document.getElementById("image").files[0];
- let image_url=null;
- if(file){
-  if(!file.type.startsWith("image/")||file.size>5*1024*1024){
-   message.textContent="Choose an image under 5 MB.";return;
-  }
-  const path=crypto.randomUUID()+"-"+file.name.replace(/[^a-zA-Z0-9._-]/g,"_");
-  const {error}=await db.storage.from("news-images").upload(path,file);
-  if(error){message.textContent=error.message;return;}
-  image_url=db.storage.from("news-images").getPublicUrl(path).data.publicUrl;
- }
- const status=document.getElementById("status").value;
- const {error}=await db.from("news").insert({
-  title,
-  summary:document.getElementById("summary").value,
-  content:document.getElementById("content").value,
-  category:document.getElementById("category").value,
-  status,
-  image_url,
-  published_at:status==="published"?new Date().toISOString():null
- });
- if(error){message.textContent=error.message;return;}
- message.textContent="News saved successfully!";
- document.getElementById("title").value="";
- document.getElementById("summary").value="";
- document.getElementById("content").value="";
- document.getElementById("image").value="";
- await loadNews();
-}
-
-async function loadNews(){
- const {data,error}=await db.from("news").select("*").order("created_at",{ascending:false});
- const list=document.getElementById("newsList");
- if(error){list.textContent=error.message;return;}
- list.innerHTML="";
- data.forEach(n=>{
-  const div=document.createElement("div");
-  div.className="news";
-  const heading=document.createElement("strong");
-  heading.textContent=n.title;
-  const status=document.createElement("p");
-  status.textContent=n.status;
-  div.append(heading,status);
-  if(n.image_url){
-   const img=document.createElement("img");
-   img.src=n.image_url;
-   img.alt=n.title;
-   div.append(img);
-  }
-  const del=document.createElement("button");
-  del.textContent="DELETE";
-  del.onclick=()=>deleteNews(n.id);
-  div.append(del);
-  list.append(div);
- });
-}
-
-async function deleteNews(id){
- if(!confirm("Delete this news?"))return;
- const {error}=await db.from("news").delete().eq("id",id);
- if(error){alert(error.message);return;}
- loadNews();
-}
-
-
-async function uploadBanner(){
- const message=document.getElementById("bannerMessage");
- const file=document.getElementById("bannerFile").files[0];
- const title=document.getElementById("bannerTitle").value.trim();
- const description=document.getElementById("bannerDescription").value.trim();
- const target=document.getElementById("bannerLink").value.trim();
-
- if(!file){message.textContent="Please choose a banner image.";return;}
- if(!file.type.startsWith("image/")||file.size>5*1024*1024){
-  message.textContent="Choose an image under 5 MB.";return;
- }
-
- message.textContent="Uploading banner...";
- const safeName=file.name.replace(/[^a-zA-Z0-9._-]/g,"_");
- const path="banners/"+crypto.randomUUID()+"-"+safeName;
-
- const {error}=await db.storage.from("news-images").upload(path,file);
- if(error){message.textContent="Upload failed: "+error.message;return;}
-
- const url=db.storage.from("news-images").getPublicUrl(path).data.publicUrl;
-
- const preview=document.getElementById("bannerPreview");
- preview.innerHTML="";
- const heading=document.createElement("h3");
- heading.textContent=title||"Banner Preview";
- const img=document.createElement("img");
- img.src=url;
- img.alt=title||"Website Banner";
- img.style.width="100%";
- img.style.marginTop="12px";
- const desc=document.createElement("p");
- desc.textContent=description;
- const link=document.createElement("p");
- link.textContent=target?"Click link: "+target:"No click link added.";
- const urlText=document.createElement("p");
- urlText.textContent=url;
- urlText.style.wordBreak="break-all";
- preview.append(heading,img,desc,link,urlText);
-
- window.latestBannerURL=url;
- document.getElementById("copyBannerURL").classList.remove("hidden");
- message.textContent="Banner image uploaded successfully!";
-}
-
-async function copyBannerURL(){
- if(!window.latestBannerURL)return;
+ editor.style.display="block";
+ $("items").style.display="grid";
+ savedTitle.style.display="block";
+ $("userPanel").style.display="none";
+ fields();
  try{
-  await navigator.clipboard.writeText(window.latestBannerURL);
-  document.getElementById("bannerMessage").textContent="Image URL copied!";
- }catch(e){
-  document.getElementById("bannerMessage").textContent="Copy failed. Select the URL from the preview.";
+  const r=await fetch("/api/"+current);if(!r.ok)throw Error("Could not load");
+  records[current]=await r.json();render();
+ }catch(e){$("items").textContent=e.message;}
+}
+function esc(s){return String(s||"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));}
+function render(){
+ const list=records[current]||[];
+ $("items").innerHTML=list.length?list.map(x=>`
+ <div class="item">
+ ${x.image_url?`<img src="${esc(x.image_url)}">`:""}
+ <h3>${esc(x.title)}</h3><p>${esc(x.description)}</p>
+ ${x.code?`<p><b>Map Code:</b> ${esc(x.code)}</p><button onclick="copyCode('${esc(x.code)}')">COPY MAP CODE</button>`:""}
+ ${x.date||x.time?`<p>${esc(x.date)} ${esc(x.time)}</p>`:""}
+ ${x.link?`<p><a style="color:#65ef9b" href="${esc(x.link)}" target="_blank">Open Link</a></p>`:""}
+ <p class="small">Status: ${esc(x.status)}</p>
+ <div class="actions"><button onclick="editItem('${esc(x.id)}')">EDIT</button><button class="danger" onclick="deleteItem('${esc(x.id)}')">DELETE</button></div>
+ </div>`).join(""):"<p class='small'>No items added yet.</p>";
+}
+async function copyCode(code){try{await navigator.clipboard.writeText(code);alert("Map code copied!")}catch(e){prompt("Copy map code:",code)}}
+function resetForm(){
+ ["editid","title","description","code","date","time","link","imageurl"].forEach(x=>$(x).value="");
+ $("image").value="";$("status").value="Published";$("msg").textContent="";fields();
+}
+function editItem(id){
+ const x=(records[current]||[]).find(v=>v.id===id);if(!x)return;
+ $("editid").value=x.id;$("title").value=x.title||"";$("description").value=x.description||"";
+ $("code").value=x.code||"";$("date").value=x.date||"";$("time").value=x.time||"";
+ $("link").value=x.link||"";$("imageurl").value=x.image_url||"";$("status").value=x.status||"Published";
+ window.scrollTo({top:0,behavior:"smooth"});
+}
+async function saveItem(){
+ try{
+ const file=$("image").files[0];let image="";
+ if(file){
+  if(file.size>5*1024*1024)throw Error("Image must be under 5MB");
+  image=await new Promise((resolve,reject)=>{const r=new FileReader();r.onload=()=>resolve(r.result);r.onerror=reject;r.readAsDataURL(file)});
  }
+ await api("/api/save",{kind:current,id:$("editid").value,title:$("title").value,description:$("description").value,code:$("code").value,date:$("date").value,time:$("time").value,link:$("link").value,status:$("status").value,image,image_url:$("imageurl").value});
+ $("msg").textContent="Saved successfully.";resetForm();await load();
+ }catch(e){$("msg").textContent=e.message;}
+}
+async function deleteItem(id){
+ if(!confirm("Delete this item?"))return;
+ try{await api("/api/delete",{kind:current,id});await load()}catch(e){alert(e.message)}
 }
 
-async function logoutAdmin(){
- await db.auth.signOut();
- location.reload();
+function renderUsers(){
+ const list=records.users||[];
+ $("userItems").innerHTML=list.length?list.map(u=>`
+  <div class="item">
+   <h3>${esc(u.username)}</h3>
+   <p class="small">User ID: ${esc(u.id)}</p>
+   <p class="small">Joined: ${esc(u.created||"Unknown")}</p>
+   <p>Status: <b style="color:${u.active?"#56ed91":"#ff7777"}">${u.active?"ACTIVE":"BLOCKED"}</b></p>
+   <div class="actions">
+    <button class="secondary" onclick="userAction('${esc(u.id)}','toggle')">${u.active?"BLOCK USER":"ACTIVATE USER"}</button>
+    <button class="danger" onclick="userAction('${esc(u.id)}','delete')">DELETE</button>
+   </div>
+  </div>`).join(""):"<p class='small'>No registered users yet.</p>";
+}
+async function userAction(id,action){
+ if(action==="delete"&&!confirm("Permanently delete this user account?"))return;
+ try{
+  await api("/api/user-action",{id,action});
+  await load();
+ }catch(e){alert(e.message);}
 }
 
-db.auth.getSession().then(({data})=>{
- if(data.session)checkAdmin();
-});
+buildTabs();
 </script>
-
-<script>
-if ("serviceWorker" in navigator) {
-  window.addEventListener("load", () => {
-    navigator.serviceWorker.register("./service-worker.js")
-      .catch(error => console.error("Service Worker:", error));
-  });
-}
-</script>
-
 </body>
 </html>
-

@@ -1,0 +1,122 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>TLT Admin Panel</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#07110c;color:#effff4;font-family:Arial,sans-serif}
+header{padding:20px;background:#0b1d13;border-bottom:1px solid #1b8d4d;display:flex;justify-content:space-between;align-items:center}
+h1{font-size:22px;margin:0;color:#48f58a}button{cursor:pointer;border:0;border-radius:8px;padding:11px 15px;background:#19b85c;color:#001b0b;font-weight:bold}
+input,textarea,select{width:100%;padding:12px;margin:7px 0 14px;background:#10251a;color:white;border:1px solid #286b43;border-radius:8px}
+textarea{min-height:90px}label{font-size:13px;color:#9bd9b2}
+.wrap{max-width:1100px;margin:auto;padding:18px}.tabs{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:18px}
+.tabs button{background:#173323;color:#d9ffe6}.tabs button.active{background:#28d76f;color:#00230e}
+.panel,.item{background:#0d1c13;border:1px solid #214d32;border-radius:12px;padding:16px;margin-bottom:14px}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:12px}
+.item img{width:100%;max-height:170px;object-fit:cover;border-radius:8px}
+.item h3{color:#56ed91}.actions{display:flex;gap:8px;margin-top:12px}.danger{background:#b72c38;color:white}.secondary{background:#294b36;color:white}
+#app{display:none}.login{max-width:400px;margin:12vh auto;padding:24px;background:#0d1c13;border:1px solid #237847;border-radius:14px}
+.small{color:#9bb9a5;font-size:13px}.hidden{display:none}
+</style>
+</head>
+<body>
+<header><h1>TLT ADMIN PANEL</h1><button id="logout" class="hidden" onclick="logout()">LOGOUT</button></header>
+<div id="login" class="login">
+<h2>Admin Login</h2><label>ADMIN PASSWORD</label>
+<input id="password" type="password" placeholder="Enter admin password">
+<button onclick="login()">LOGIN</button><p id="loginmsg" class="small"></p>
+</div>
+<div id="app" class="wrap">
+<div class="tabs" id="tabs"></div>
+<div class="panel">
+<h2 id="sectionTitle">Craftland Maps</h2>
+<input id="editid" type="hidden">
+<label>Title / Name</label><input id="title" placeholder="Enter title or map name">
+<label>Description</label><textarea id="description" placeholder="Write description"></textarea>
+<div id="codebox"><label>Free Fire Map Code</label><input id="code" placeholder="Enter map code"></div>
+<div id="datebox"><label>Date</label><input id="date" type="date"><label>Time</label><input id="time" type="time"></div>
+<div id="linkbox"><label>Live Match / External Link</label><input id="link" placeholder="https://..."></div>
+<label>Image / Thumbnail (max 5MB)</label><input id="image" type="file" accept="image/png,image/jpeg,image/webp">
+<label>Current image URL (optional)</label><input id="imageurl" placeholder="./admin_uploads/...">
+<label>Status</label><select id="status"><option>Published</option><option>Draft</option><option>Live</option><option>Upcoming</option><option>Completed</option></select>
+<button onclick="saveItem()">SAVE</button> <button class="secondary" onclick="resetForm()">CLEAR</button>
+<p id="msg" class="small"></p>
+</div>
+<h2>Saved Items</h2><div id="items" class="grid"></div>
+</div>
+<script>
+const names={maps:"CRAFTLAND MISSION",banners:"BANNER MANAGEMENT",news:"NEWS MANAGEMENT",matches:"MATCH SCHEDULE",live:"LIVE MATCH MANAGEMENT",sitebanners:"WEBSITE BANNER IMAGES"};
+let current="maps", records={};
+const $=id=>document.getElementById(id);
+async function api(url,data){
+ const r=await fetch(url,{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(data||{})});
+ const x=await r.json();if(!r.ok)throw Error(x.error||"Request failed");return x;
+}
+async function login(){
+ try{await api("/api/login",{password:$("password").value});$("login").style.display="none";$("app").style.display="block";$("logout").classList.remove("hidden");buildTabs();await load();}
+ catch(e){$("loginmsg").textContent=e.message;}
+}
+async function logout(){await api("/api/logout",{});location.reload();}
+function buildTabs(){
+ $("tabs").innerHTML=Object.entries(names).map(([k,v])=>`<button class="${k===current?'active':''}" onclick="switchTab('${k}')">${v}</button>`).join("");
+}
+async function switchTab(k){current=k;buildTabs();resetForm();await load();}
+function fields(){
+ $("sectionTitle").textContent=names[current];
+ $("codebox").style.display=current==="maps"?"block":"none";
+ $("datebox").style.display=current==="matches"?"block":"none";
+ $("linkbox").style.display=["live","banners","sitebanners"].includes(current)?"block":"none";
+}
+async function load(){
+ fields();
+ try{
+ const r=await fetch("/api/"+current);if(!r.ok)throw Error("Could not load");
+ records[current]=await r.json();render();
+ }catch(e){$("items").textContent=e.message;}
+}
+function esc(s){return String(s||"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));}
+function render(){
+ const list=records[current]||[];
+ $("items").innerHTML=list.length?list.map(x=>`
+ <div class="item">
+ ${x.image_url?`<img src="${esc(x.image_url)}">`:""}
+ <h3>${esc(x.title)}</h3><p>${esc(x.description)}</p>
+ ${x.code?`<p><b>Map Code:</b> ${esc(x.code)}</p><button onclick="copyCode('${esc(x.code)}')">COPY MAP CODE</button>`:""}
+ ${x.date||x.time?`<p>${esc(x.date)} ${esc(x.time)}</p>`:""}
+ ${x.link?`<p><a style="color:#65ef9b" href="${esc(x.link)}" target="_blank">Open Link</a></p>`:""}
+ <p class="small">Status: ${esc(x.status)}</p>
+ <div class="actions"><button onclick="editItem('${esc(x.id)}')">EDIT</button><button class="danger" onclick="deleteItem('${esc(x.id)}')">DELETE</button></div>
+ </div>`).join(""):"<p class='small'>No items added yet.</p>";
+}
+async function copyCode(code){try{await navigator.clipboard.writeText(code);alert("Map code copied!")}catch(e){prompt("Copy map code:",code)}}
+function resetForm(){
+ ["editid","title","description","code","date","time","link","imageurl"].forEach(x=>$(x).value="");
+ $("image").value="";$("status").value="Published";$("msg").textContent="";fields();
+}
+function editItem(id){
+ const x=(records[current]||[]).find(v=>v.id===id);if(!x)return;
+ $("editid").value=x.id;$("title").value=x.title||"";$("description").value=x.description||"";
+ $("code").value=x.code||"";$("date").value=x.date||"";$("time").value=x.time||"";
+ $("link").value=x.link||"";$("imageurl").value=x.image_url||"";$("status").value=x.status||"Published";
+ window.scrollTo({top:0,behavior:"smooth"});
+}
+async function saveItem(){
+ try{
+ const file=$("image").files[0];let image="";
+ if(file){
+  if(file.size>5*1024*1024)throw Error("Image must be under 5MB");
+  image=await new Promise((resolve,reject)=>{const r=new FileReader();r.onload=()=>resolve(r.result);r.onerror=reject;r.readAsDataURL(file)});
+ }
+ await api("/api/save",{kind:current,id:$("editid").value,title:$("title").value,description:$("description").value,code:$("code").value,date:$("date").value,time:$("time").value,link:$("link").value,status:$("status").value,image,image_url:$("imageurl").value});
+ $("msg").textContent="Saved successfully.";resetForm();await load();
+ }catch(e){$("msg").textContent=e.message;}
+}
+async function deleteItem(id){
+ if(!confirm("Delete this item?"))return;
+ try{await api("/api/delete",{kind:current,id});await load()}catch(e){alert(e.message)}
+}
+buildTabs();
+</script>
+</body>
+</html>

@@ -365,26 +365,16 @@ async function loadNews(){
  const list=document.getElementById('news-list');
  list.innerHTML='<p class="sub">নিউজ লোড হচ্ছে...</p>';
  try{
-  const {data,error}=await db.from('news').select('*').eq('status','published').order('published_at',{ascending:false,nullsFirst:false}).order('created_at',{ascending:false});
-  if(error) throw error;
-  if(!data || data.length===0){
-   list.innerHTML='<p class="sub">এখনো কোনো Published News নেই। Admin Dashboard থেকে নিউজ Publish করুন।</p>';
-   return;
-  }
-  list.innerHTML=data.map((n,i)=>`
-   <article class="news-card" data-index="${i}">
-    ${n.image_url?'<img src="'+escapeHTML(n.image_url)+'" alt="News image">':''}
-    <h3>${escapeHTML(n.title)}</h3>
-    <p>${escapeHTML(n.summary||'সম্পূর্ণ খবর পড়তে ক্লিক করুন।')}</p>
-   </article>`).join('');
-  list.querySelectorAll('.news-card').forEach(card=>{
-   card.addEventListener('click',()=>openNews(data[Number(card.dataset.index)]));
-  });
- }catch(error){
-  console.error('News loading error:',error);
-  list.innerHTML='<p class="sub">নিউজ লোড করা যাচ্ছে না। সংযোগ বা Supabase সেটিং পরীক্ষা করতে হবে।</p>';
- }
+  const r=await fetch('/api/public-news'); const data=await r.json();
+  if(!r.ok) throw Error('Could not load news');
+  if(!data.length){list.innerHTML='<p class="sub">এখনো কোনো Published News নেই।</p>';return;}
+  list.innerHTML=data.map((n,i)=>`<article class="news-card" data-index="${i}">
+  ${n.image_url?'<img src="'+escapeHTML(n.image_url)+'" alt="News image">':''}
+  <h3>${escapeHTML(n.title)}</h3><p>${escapeHTML(n.description||'সম্পূর্ণ খবর পড়তে ক্লিক করুন।')}</p></article>`).join('');
+  list.querySelectorAll('.news-card').forEach(card=>card.addEventListener('click',()=>openNews(data[Number(card.dataset.index)])));
+ }catch(e){list.innerHTML='<p class="sub">News loading failed.</p>';}
 }
+
 function openNews(n){
  document.getElementById('modal-title').textContent=n.title||'Esports News';
  let html='';
@@ -454,5 +444,61 @@ document.querySelectorAll('#tournamentMenu div').forEach(item=>{
 
 
 <script src="//code.tidio.co/bque6frjlg7t1tbkig876pyxneqamseb.js" async></script>
+
+<style id="tlt-visitor-system">
+#tlt-account{position:fixed;right:12px;top:12px;z-index:9998;background:#10251a;color:#eaffef;border:1px solid #28d76f;border-radius:10px;padding:10px;font:14px Arial}
+#tlt-auth{display:none;position:fixed;inset:0;z-index:10000;background:#000d;align-items:center;justify-content:center;padding:18px}
+#tlt-auth .box{width:min(390px,100%);background:#0d1c13;color:white;border:1px solid #28d76f;border-radius:14px;padding:20px}
+#tlt-auth input{display:block;width:100%;padding:12px;margin:9px 0;background:#10251a;color:white;border:1px solid #286b43;border-radius:8px;box-sizing:border-box}
+#tlt-auth button,#tlt-account button{padding:9px 13px;margin:4px;background:#28d76f;color:#00230e;border:0;border-radius:7px;font-weight:bold}
+#tlt-auth .muted{color:#9bd9b2;font-size:13px}
+</style>
+<div id="tlt-account"><span id="tlt-account-label">Visitor: Login required</span> <button onclick="tltOpenAuth()">ACCOUNT</button></div>
+<div id="tlt-auth"><div class="box">
+<h2>TLT ARENA ACCOUNT</h2>
+<div id="tlt-auth-fields">
+<input id="tlt-username" placeholder="Username (3-20 characters)" autocomplete="username">
+<input id="tlt-password" type="password" placeholder="Password (minimum 8 characters)" autocomplete="current-password">
+<button onclick="tltLogin()">LOGIN</button><button onclick="tltRegister()">SIGN UP</button>
+</div>
+<div id="tlt-profile" style="display:none"><p id="tlt-profile-name"></p><button onclick="tltLogout()">LOGOUT</button></div>
+<p class="muted" id="tlt-auth-msg">Create an account or log in to use arena options.</p>
+<button onclick="tltCloseAuth()">CLOSE</button>
+</div></div>
+<script id="tlt-visitor-system">
+let tltUser=null;
+async function tltReq(path,data){
+ const r=await fetch(path,{method:data?'POST':'GET',credentials:'same-origin',
+ headers:data?{'Content-Type':'application/json'}:{},body:data?JSON.stringify(data):undefined});
+ const x=await r.json();if(!r.ok)throw Error(x.error||'Request failed');return x;
+}
+function tltOpenAuth(){document.getElementById('tlt-auth').style.display='flex';tltRefresh();}
+function tltCloseAuth(){document.getElementById('tlt-auth').style.display='none';}
+async function tltRefresh(){
+ try{
+  const x=await tltReq('/api/me');tltUser=x.user;
+  document.getElementById('tlt-account-label').textContent=tltUser?'Logged in: '+tltUser.username:'Visitor: Login required';
+  document.getElementById('tlt-auth-fields').style.display=tltUser?'none':'block';
+  document.getElementById('tlt-profile').style.display=tltUser?'block':'none';
+  document.getElementById('tlt-profile-name').textContent=tltUser?'Profile: '+tltUser.username:'';
+ }catch(e){tltUser=null;}
+}
+async function tltLogin(){try{await tltReq('/api/login',{username:document.getElementById('tlt-username').value,password:document.getElementById('tlt-password').value});document.getElementById('tlt-auth-msg').textContent='Login successful';await tltRefresh();}catch(e){document.getElementById('tlt-auth-msg').textContent=e.message;}}
+async function tltRegister(){try{await tltReq('/api/register',{username:document.getElementById('tlt-username').value,password:document.getElementById('tlt-password').value});document.getElementById('tlt-auth-msg').textContent='Account created';await tltRefresh();}catch(e){document.getElementById('tlt-auth-msg').textContent=e.message;}}
+async function tltLogout(){await tltReq('/api/visitor-logout',{});await tltRefresh();document.getElementById('tlt-auth-msg').textContent='Logged out';}
+function tltRequire(){if(tltUser)return true;tltOpenAuth();document.getElementById('tlt-auth-msg').textContent='এই অপশন ব্যবহার করতে Login করতে হবে।';return false;}
+const tltOldShowNews=window.showNews;
+window.showNews=async function(){if(!tltRequire())return;return tltOldShowNews();};
+const tltOldShowInfo=window.showInfo;
+window.showInfo=function(title,content,link){if(!tltRequire())return;return tltOldShowInfo(title,content,link);};
+const tltOldToggle=window.toggleTournamentMenu;
+window.toggleTournamentMenu=function(event){if(!tltRequire())return;return tltOldToggle(event);};
+document.addEventListener('click',function(e){
+ const item=e.target.closest('#tournamentMenu div');
+ if(item&&!tltUser){e.preventDefault();e.stopImmediatePropagation();tltRequire();}
+},true);
+tltRefresh();
+</script>
+
 </body>
 </html>

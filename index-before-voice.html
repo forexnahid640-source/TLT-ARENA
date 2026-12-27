@@ -1,0 +1,227 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>TLT ARENA | Official Esports</title>
+<link rel="manifest" href="./site-manifest.json">
+<meta name="theme-color" content="#080808">
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{background:#080808;color:white;font-family:Arial,sans-serif}
+header{padding:15px 6%;display:flex;align-items:center;justify-content:space-between;border-bottom:1px solid #333}
+.brand{display:flex;align-items:center;gap:12px}
+.brand img{width:50px;height:50px;border-radius:50%;object-fit:contain}
+.logo{font-size:24px;font-weight:900;letter-spacing:2px}
+nav a{color:white;text-decoration:none;margin-left:15px;font-size:13px}
+.hero{padding:55px 6%;display:flex;align-items:center;justify-content:space-between;gap:25px;background:linear-gradient(110deg,#050505,#202020)}
+.hero-text{max-width:500px}
+.hero small{color:#aaa;letter-spacing:4px}
+h1{font-size:clamp(35px,7vw,65px);margin:18px 0}
+.hero p,.sub{color:#aaa;line-height:1.7}
+.hero-image{width:42%;aspect-ratio:16/9}
+.hero-image img{width:100%;height:100%;object-fit:cover}
+section{padding:45px 6%}
+h2{font-size:27px;margin-bottom:12px}
+.sub{margin-bottom:25px}
+.cards{display:grid;grid-template-columns:repeat(2,1fr);gap:15px}
+.card{border:1px solid #333;padding:23px;background:#111;min-height:120px;cursor:pointer;transition:.2s}
+.card:hover{border-color:white;background:#191919}
+.card h3{font-size:17px}
+.card p{color:#aaa;margin-top:10px;font-size:14px;line-height:1.6}
+#news-list{display:grid;grid-template-columns:repeat(2,1fr);gap:15px}
+.news-card{background:#111;border:1px solid #333;overflow:hidden;cursor:pointer}
+.news-card img{width:100%;height:180px;object-fit:cover}
+.news-card h3{padding:15px 15px 5px}
+.news-card p{padding:5px 15px 15px;color:#aaa;font-size:14px;line-height:1.5}
+#message{display:none;position:fixed;inset:0;background:#000d;z-index:10;align-items:center;justify-content:center;padding:20px}
+.modal{background:#151515;border:1px solid #555;padding:25px;width:100%;max-width:550px;max-height:85vh;overflow:auto;border-radius:10px}
+.modal h2{margin-bottom:15px}
+.modal p{color:#ccc;line-height:1.7;white-space:pre-wrap}
+.modal img{width:100%;max-height:260px;object-fit:contain;margin:12px 0}
+.close{float:right;background:#333;color:white;border:0;padding:9px 14px;cursor:pointer}
+.action{display:inline-block;background:white;color:black;padding:12px 18px;text-decoration:none;font-weight:bold;margin-top:18px}
+footer{text-align:center;border-top:1px solid #333;padding:25px;color:#888;font-size:13px}
+@media(max-width:600px){
+header{padding:12px 5%}
+nav a{margin-left:8px;font-size:10px}
+.logo{font-size:19px}
+.hero{flex-direction:column;align-items:stretch;padding:35px 6%}
+.hero-image{width:100%}
+.cards,#news-list{grid-template-columns:1fr}
+}
+
+#tltSplash{
+ position:fixed;inset:0;z-index:99999;
+ background:#080808;display:flex;
+ flex-direction:column;align-items:center;
+ justify-content:center;gap:18px;
+ transition:opacity .6s ease,visibility .6s ease;
+}
+#tltSplash.splash-hide{opacity:0;visibility:hidden}
+#tltSplash img{
+ width:145px;height:145px;object-fit:contain;
+ clip-path:circle(0% at 50% 50%);
+ animation:splashReveal 1.4s ease-out .2s forwards,
+ splashLogoIn 1.4s ease-out .2s forwards;
+}
+#tltSplash h2{
+ font-size:25px;font-weight:900;letter-spacing:4px;
+ color:white;opacity:0;
+ animation:splashText .7s ease 1.5s forwards;
+}
+@keyframes splashReveal{
+ to{clip-path:circle(50% at 50% 50%)}
+}
+@keyframes splashLogoIn{
+ from{transform:rotate(-180deg) scale(.5)}
+ to{transform:rotate(0) scale(1)}
+}
+@keyframes splashText{
+ to{opacity:1}
+}
+@media(prefers-reduced-motion:reduce){
+ #tltSplash img,#tltSplash h2{animation:none;opacity:1;clip-path:none}
+}
+\n</style>
+</head>
+<body>\n
+<div id="tltSplash">
+ <img src="./logo.png" alt="TLT ARENA Logo">
+ <h2>TLT ARENA</h2>
+</div>
+
+<header>
+<div class="brand"><img src="logo.png" alt="TLT ARENA"><div class="logo">TLT ARENA</div></div>
+<nav><a href="#about">ABOUT</a><a href="#events">ARENA</a></nav>
+</header>
+
+<main>
+<div class="hero">
+<div class="hero-text">
+<small>THE HOME OF ESPORTS</small>
+<h1>WELCOME TO THE NEW TLT ARENA</h1>
+<p>Your destination for Free Fire esports, tournaments, teams and live matches.</p>
+<a class="action" href="#events">EXPLORE ARENA</a>
+</div>
+<div class="hero-image"><img src="banner.png" alt="TLT ARENA Banner"></div>
+</div>
+
+<section id="about">
+<h2>ABOUT TLT ARENA</h2>
+<p class="sub">A home for competitive Free Fire esports.</p>
+</section>
+
+<section id="events">
+<h2>EXPLORE ARENA</h2>
+<p class="sub">Choose a section to explore.</p>
+<div class="cards">
+<div class="card" onclick="showNews()"><h3>ESPORTS NEWS</h3><p>Read the latest esports news and announcements.</p></div>
+<div class="card" onclick="showInfo('TOURNAMENT SLOTS','স্লট বুকিংয়ের জন্য WhatsApp-এ যোগাযোগ করুন।','https://wa.me/8801623991043')"><h3>TOURNAMENT SLOTS</h3><p>Contact us to book your tournament slot.</p></div>
+<div class="card" onclick="showInfo('FACEBOOK','Our official Facebook page is coming soon.')"><h3>OFFICIAL FACEBOOK</h3><p>Visit our official Facebook page.</p></div>
+<div class="card" onclick="showInfo('YOUTUBE','Our official YouTube channel is coming soon.')"><h3>OFFICIAL YOUTUBE</h3><p>Visit our official YouTube channel.</p></div>
+<div class="card" onclick="showInfo('LIVE MATCHES','এই মুহূর্তে কোনো লাইভ ম্যাচের লিংক যুক্ত করা নেই।')"><h3>LIVE MATCHES</h3><p>Live match information and streams.</p></div>
+<div class="card" onclick="showInfo('RECRUITMENT','THE LEGENDARY TITANS / TLT ARENA-তে যোগদানের বিষয়ে জানতে Tournament Slots-এর WhatsApp নম্বরে যোগাযোগ করুন।','https://wa.me/8801623991043')"><h3>RECRUITMENT</h3><p>Information about joining our esports team.</p></div>
+</div>
+</section>
+
+<section id="news-section">
+<h2>ESPORTS NEWS</h2>
+<p class="sub">Latest published news from TLT ARENA.</p>
+<div id="news-list"><p class="sub">নিউজ লোড হচ্ছে...</p></div>
+</section>
+</main>
+
+<div id="message" onclick="if(event.target.id==='message')closeInfo()">
+<div class="modal">
+<button class="close" onclick="closeInfo()">CLOSE</button>
+<h2 id="modal-title"></h2>
+<div id="modal-content"></div>
+</div>
+</div>
+
+<footer>© 2026 TLT ARENA. All Rights Reserved.</footer>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2">
+\n</script>
+<script>
+const SUPABASE_URL="https://ijqjgtxagtcnlxymtbpw.supabase.co";
+const SUPABASE_KEY="sb_publishable_UOtoQIN33lPy2AIMkRdeFQ_HxZRJHDZ";
+const db=window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY);
+
+function escapeHTML(value){
+ return String(value??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+}
+function showInfo(title,content,link){
+ document.getElementById('modal-title').textContent=title;
+ document.getElementById('modal-content').innerHTML='<p>'+escapeHTML(content)+'</p>'+
+ (link?'<a class="action" href="'+link+'" target="_blank" rel="noopener">CONTACT / OPEN</a>':'');
+ document.getElementById('message').style.display='flex';
+}
+function closeInfo(){document.getElementById('message').style.display='none';}
+
+async function showNews(){
+ document.getElementById('news-section').scrollIntoView({behavior:'smooth'});
+ await loadNews();
+}
+async function loadNews(){
+ const list=document.getElementById('news-list');
+ list.innerHTML='<p class="sub">নিউজ লোড হচ্ছে...</p>';
+ try{
+  const {data,error}=await db.from('news').select('*').eq('status','published').order('published_at',{ascending:false,nullsFirst:false}).order('created_at',{ascending:false});
+  if(error) throw error;
+  if(!data || data.length===0){
+   list.innerHTML='<p class="sub">এখনো কোনো Published News নেই। Admin Dashboard থেকে নিউজ Publish করুন।</p>';
+   return;
+  }
+  list.innerHTML=data.map((n,i)=>`
+   <article class="news-card" data-index="${i}">
+    ${n.image_url?'<img src="'+escapeHTML(n.image_url)+'" alt="News image">':''}
+    <h3>${escapeHTML(n.title)}</h3>
+    <p>${escapeHTML(n.summary||'সম্পূর্ণ খবর পড়তে ক্লিক করুন।')}</p>
+   </article>`).join('');
+  list.querySelectorAll('.news-card').forEach(card=>{
+   card.addEventListener('click',()=>openNews(data[Number(card.dataset.index)]));
+  });
+ }catch(error){
+  console.error('News loading error:',error);
+  list.innerHTML='<p class="sub">নিউজ লোড করা যাচ্ছে না। সংযোগ বা Supabase সেটিং পরীক্ষা করতে হবে।</p>';
+ }
+}
+function openNews(n){
+ document.getElementById('modal-title').textContent=n.title||'Esports News';
+ let html='';
+ if(n.image_url) html+='<img src="'+escapeHTML(n.image_url)+'" alt="News image">';
+ if(n.summary) html+='<p>'+escapeHTML(n.summary)+'</p>';
+ if(n.content) html+='<p>'+escapeHTML(n.content)+'</p>';
+ document.getElementById('modal-content').innerHTML=html;
+ document.getElementById('message').style.display='flex';
+}
+loadNews();
+
+if("serviceWorker" in navigator){
+ window.addEventListener("load",()=>{
+  navigator.serviceWorker.register("./site-worker.js").catch(console.error);
+ });
+}
+</script>
+
+<script>
+(function(){
+ let closed=false;
+ function closeSplash(){
+  if(closed) return;
+  closed=true;
+  const splash=document.getElementById('tltSplash');
+  if(splash){
+   splash.classList.add('splash-hide');
+   setTimeout(()=>splash.remove(),700);
+  }
+ }
+ window.addEventListener('load',()=>setTimeout(closeSplash,1800),{once:true});
+ setTimeout(closeSplash,5000);
+})();
+</script>
+
+</body>
+</html>
