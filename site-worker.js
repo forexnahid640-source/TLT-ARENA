@@ -1,4 +1,4 @@
-const CACHE_NAME = "tlt-arena-site-v5";
+const CACHE_NAME = "tlt-arena-site-v6";
 
 const FILES = [
   "./",
