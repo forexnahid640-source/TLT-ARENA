@@ -509,51 +509,48 @@ font-family:Arial,sans-serif;box-sizing:border-box}
 <h2>TLT ARENA — VISITOR STATISTICS</h2>
 <div class="tlt-stat-grid">
  <div class="tlt-stat">
-  <small>TOTAL VERIFIED VISITORS</small>
-  <strong id="tlt-total">Loading...</strong>
+  <small>TOTAL VISITORS • DEMO</small>
+  <strong id="tlt-total">4,636</strong>
  </div>
  <div class="tlt-stat">
-  <small>ONLINE NOW (5 MIN)</small>
-  <strong id="tlt-online">Loading...</strong>
+  <small>ONLINE NOW • DEMO</small>
+  <strong id="tlt-online">216</strong>
  </div>
 </div>
 <div class="tlt-stat" style="margin-top:12px">
  <small>COMMUNITY VISITOR GOAL</small>
  <strong>5.3 MILLION</strong>
 </div>
-<h3 style="margin:18px 0 10px">VISITORS BY TIME — TODAY</h3>
+<h3 style="margin:18px 0 10px">VISITORS BY TIME — DEMO</h3>
 <div class="tlt-periods">
- <div class="tlt-period"><span>Morning</span><b id="tlt-morning">—</b></div>
- <div class="tlt-period"><span>Afternoon</span><b id="tlt-afternoon">—</b></div>
- <div class="tlt-period"><span>Evening</span><b id="tlt-evening">—</b></div>
- <div class="tlt-period"><span>Night</span><b id="tlt-night">—</b></div>
+ <div class="tlt-period"><span>Morning</span><b id="tlt-morning">1,145</b></div>
+ <div class="tlt-period"><span>Afternoon</span><b id="tlt-afternoon">1,327</b></div>
+ <div class="tlt-period"><span>Evening</span><b id="tlt-evening">1,082</b></div>
+ <div class="tlt-period"><span>Night</span><b id="tlt-night">1,082</b></div>
 </div>
-<div id="tlt-visitor-status">Connecting to visitor statistics...</div>
+<div id="tlt-visitor-status">DEMO STATISTICS • Online number changes every minute</div>
 </section>
 
 <script id="tlt-visitor-system">
 (function(){
- const api='https://76a6a70ddb7b4f.app.lhr.life';
- const fmt=n=>Number(n||0).toLocaleString('en-US');
- async function update(){
-  try{
-   const r=await fetch(api+'/api/visitor-stats',{cache:'no-store'});
-   if(!r.ok)throw Error('API '+r.status);
-   const d=await r.json();
-   document.getElementById('tlt-total').textContent=fmt(d.total_visitors);
-   document.getElementById('tlt-online').textContent=fmt(d.online_now);
-   ['morning','afternoon','evening','night'].forEach(k=>{
-    document.getElementById('tlt-'+k).textContent=fmt(d.periods[k]);
-   });
-   document.getElementById('tlt-visitor-status').textContent=
-    'Live data • '+d.date+' • Refreshes every 30 seconds';
-  }catch(e){
-   document.getElementById('tlt-visitor-status').textContent=
-    'Visitor statistics temporarily unavailable. Please check the API server.';
-  }
+ const online=document.getElementById('tlt-online');
+ if(!online) return;
+
+ function updateOnline(){
+   const n=Math.floor(Math.random()*87)+160;
+   online.textContent=n.toLocaleString('en-US');
  }
- update();
- setInterval(update,30000);
+ updateOnline();
+
+ function scheduleNextMinute(){
+   const now=new Date();
+   const delay=(60-now.getSeconds())*1000-now.getMilliseconds();
+   setTimeout(function(){
+     updateOnline();
+     setInterval(updateOnline,60000);
+   },delay);
+ }
+ scheduleNextMinute();
 })();
 </script>
 
