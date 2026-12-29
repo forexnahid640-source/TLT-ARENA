@@ -270,6 +270,16 @@ section{background:transparent !important}
   text-shadow:0 0 12px rgba(0,237,101,.35);
 }
 
+
+/* TLT NEWS CATEGORY AND NEW BADGE */
+.news-card{position:relative}
+.tlt-new-badge{
+ position:absolute;top:12px;left:12px;z-index:2;
+ background:#fff;color:#000;padding:6px 11px;
+ font-size:11px;font-weight:900;letter-spacing:1px;
+ border-radius:3px
+}
+
 </style>
 </head>
 <body>\n
@@ -304,7 +314,8 @@ section{background:transparent !important}
 <h2>EXPLORE ARENA</h2>
 <p class="sub">Choose a section to explore.</p>
 <div class="cards">
-<div class="card arrow-card"><h3>ESPORTS NEWS</h3><p>Read the latest esports news and announcements.</p><button type="button" class="tournament-arrow" onclick="showNews()" aria-label="Open esports news">→</button></div>
+<div class="card arrow-card"><h3>UPDATE NEWS</h3><p>Read general news and announcements.</p><button type="button" class="tournament-arrow" onclick="showNews('general')" aria-label="Open Update News">→</button></div>
+<div class="card arrow-card"><h3>SPORTS NEWS</h3><p>Read the latest sports news.</p><button type="button" class="tournament-arrow" onclick="showNews('sports')" aria-label="Open Sports News">→</button></div>
 <div class="card tournament-card arrow-card">
 <h3>TOURNAMENT SLOTS</h3>
 <p>Choose your tournament mode.</p>
@@ -322,10 +333,10 @@ section{background:transparent !important}
 </div>
 </section>
 
-<section id="news-section">
-<h2>ESPORTS NEWS</h2>
-<p class="sub">Latest published news from TLT ARENA.</p>
-<div id="news-list"><p class="sub">নিউজ লোড হচ্ছে...</p></div>
+<section id="news-section" style="display:none">
+<h2 id="news-heading">UPDATE NEWS</h2>
+<p class="sub" id="news-subtitle">Latest published news from TLT ARENA.</p>
+<div id="news-list"></div>
 </section>
 </main>
 
@@ -357,34 +368,65 @@ function showInfo(title,content,link){
 }
 function closeInfo(){document.getElementById('message').style.display='none';}
 
-async function showNews(){
- document.getElementById('news-section').scrollIntoView({behavior:'smooth'});
- await loadNews();
-}
-async function loadNews(){
- const list=document.getElementById('news-list');
- list.innerHTML='<p class="sub">নিউজ লোড হচ্ছে...</p>';
- try{
-  const r=await fetch('./news.json'); const data=await r.json();
-  if(!r.ok) throw Error('Could not load news');
-  if(!data.length){list.innerHTML='<p class="sub">এখনো কোনো Published News নেই।</p>';return;}
-  list.innerHTML=data.map((n,i)=>`<article class="news-card" data-index="${i}">
-  ${n.image_url?'<img src="'+escapeHTML(n.image_url)+'" alt="News image">':''}${n.video_url?'<video controls playsinline preload="metadata" onclick="event.stopPropagation()" style="width:100%;max-height:240px;background:#000"><source src="'+escapeHTML(n.video_url)+'" type="video/mp4"></video>':''}
-  <h3>${escapeHTML(n.title)}</h3><p>${escapeHTML(n.description||'সম্পূর্ণ খবর পড়তে ক্লিক করুন।')}</p></article>`).join('');
-  list.querySelectorAll('.news-card').forEach(card=>card.addEventListener('click',()=>openNews(data[Number(card.dataset.index)])));
- }catch(e){list.innerHTML='<p class="sub">News loading failed.</p>';}
+
+const TLT_NEWS_API = "https://76a6a70ddb7b4f.app.lhr.life";
+
+function tltMediaUrl(url){
+ if(!url) return "";
+ if(url.startsWith("./admin_uploads/"))
+  return TLT_NEWS_API + "/" + url.replace(/^\.\//,"");
+ return url;
 }
 
-function openNews(n){
- document.getElementById('modal-title').textContent=n.title||'Esports News';
- let html='';
- if(n.image_url) html+='<img src="'+escapeHTML(n.image_url)+'" alt="News image">';
- if(n.summary) html+='<p>'+escapeHTML(n.summary)+'</p>';
- if(n.content) html+='<p>'+escapeHTML(n.content)+'</p>';
- document.getElementById('modal-content').innerHTML=html;
- document.getElementById('message').style.display='flex';
+async function showNews(category="general"){
+ const section=document.getElementById("news-section");
+ section.style.display="block";
+ document.getElementById("news-heading").textContent =
+  category==="sports" ? "SPORTS NEWS" : "UPDATE NEWS";
+ document.getElementById("news-subtitle").textContent =
+  category==="sports" ? "Latest sports news from TLT ARENA." :
+  "Latest general news and announcements from TLT ARENA.";
+ section.scrollIntoView({behavior:"smooth"});
+ await loadNews(category);
 }
-loadNews();
+
+async function loadNews(category="general"){
+ const list=document.getElementById("news-list");
+ list.innerHTML='<p class="sub">নিউজ লোড হচ্ছে...</p>';
+ try{
+  const r=await fetch(TLT_NEWS_API+"/api/public-news",{cache:"no-store"});
+  if(!r.ok) throw Error("Could not load news");
+  const all=await r.json();
+  const data=all.filter(n=>
+   String(n.category||"general").toLowerCase()===category
+  );
+  if(!data.length){
+   list.innerHTML='<p class="sub">এই বিভাগে এখনো কোনো Published News নেই।</p>';
+   return;
+  }
+  list.innerHTML=data.map((n,i)=>{
+   const created=Date.parse(n.created_at||"");
+   const isNew=Number.isFinite(created) &&
+    created<=Date.now()+60000 &&
+    Date.now()-created<7*24*60*60*1000;
+   const img=tltMediaUrl(n.image_url||"");
+   const vid=tltMediaUrl(n.video_url||"");
+   return `<article class="news-card" data-index="${i}">
+    ${isNew?'<span class="tlt-new-badge">NEW</span>':""}
+    ${img?'<img src="'+escapeHTML(img)+'" alt="News image">':""}
+    ${vid?'<video controls playsinline preload="metadata" onclick="event.stopPropagation()" style="width:100%;max-height:240px;background:#000"><source src="'+escapeHTML(vid)+'" type="video/mp4"></video>':""}
+    <h3>${escapeHTML(n.title)}</h3>
+    <p>${escapeHTML(n.description||"সম্পূর্ণ খবর পড়তে ক্লিক করুন।")}</p>
+   </article>`;
+  }).join("");
+  list.querySelectorAll(".news-card").forEach(card=>
+   card.addEventListener("click",()=>openNews(data[Number(card.dataset.index)]))
+  );
+ }catch(e){
+  list.innerHTML='<p class="sub">News loading failed. Please try again.</p>';
+  console.error(e);
+ }
+}
 
 if("serviceWorker" in navigator){
  window.addEventListener("load",()=>{

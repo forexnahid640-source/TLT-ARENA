@@ -261,7 +261,11 @@ class Handler(SimpleHTTPRequestHandler):
                 item={"id":iid,"title":title,"description":str(d.get("description","")),
                   "code":str(d.get("code","")),"date":str(d.get("date","")),
                   "time":str(d.get("time","")),"link":str(d.get("link","")),
-                  "status":str(d.get("status","Published")),"image_url":image_url,"video_url":video_url,"updated_at":now}
+                  "status":str(d.get("status","Published")),
+                  **({"category": str(d.get("category","general")).lower()
+                      if str(d.get("category","general")).lower() in ("general","sports")
+                      else "general"} if kind=="news" else {}),
+                  "image_url":image_url,"video_url":video_url,"updated_at":now}
                 old=next((x for x in items if x.get("id")==iid),None)
                 if old and not video_url: item["video_url"]=old.get("video_url","")
                 item["created_at"]=old.get("created_at",now) if old else now

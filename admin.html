@@ -37,6 +37,13 @@ textarea{min-height:90px}label{font-size:13px;color:#9bd9b2}
 <div id="codebox"><label>Free Fire Map Code</label><input id="code" placeholder="Enter map code"></div>
 <div id="datebox"><label>Date</label><input id="date" type="date"><label>Time</label><input id="time" type="time"></div>
 <div id="linkbox"><label>Live Match / External Link</label><input id="link" placeholder="https://..."></div>
+<div id="categorybox" style="display:none">
+<label>News Category</label>
+<select id="category">
+<option value="general">Update News (General)</option>
+<option value="sports">Sports News</option>
+</select>
+</div>
 <label>Image / Thumbnail (max 5MB)</label><input id="image" type="file" accept="image/png,image/jpeg,image/webp">
 <label>Direct MP4 Video Upload (maximum 100MB)</label><input id="video" type="file" accept="video/mp4,.mp4"><p class="small">ফোন থেকে MP4 ভিডিও নির্বাচন করুন।</p><label>Current image URL (optional)</label><input id="imageurl" placeholder="./admin_uploads/...">
 <label>Status</label><select id="status"><option>Published</option><option>Draft</option><option>Live</option><option>Upcoming</option><option>Completed</option></select>
@@ -68,6 +75,7 @@ function fields(){
  $("codebox").style.display=current==="maps"?"block":"none";
  $("datebox").style.display=current==="matches"?"block":"none";
  $("linkbox").style.display=["live","banners","sitebanners"].includes(current)?"block":"none";
+ $("categorybox").style.display=current==="news"?"block":"none";
 }
 async function load(){
  const editor=$("sectionTitle").parentElement;
@@ -112,13 +120,14 @@ function render(){
 async function copyCode(code){try{await navigator.clipboard.writeText(code);alert("Map code copied!")}catch(e){prompt("Copy map code:",code)}}
 function resetForm(){
  ["editid","title","description","code","date","time","link","imageurl"].forEach(x=>$(x).value="");
- $("image").value="";$("video").value="";$("status").value="Published";$("msg").textContent="";fields();
+ $("image").value="";$("video").value="";$("status").value="Published";$("category").value="general";$("msg").textContent="";fields();
 }
 function editItem(id){
  const x=(records[current]||[]).find(v=>v.id===id);if(!x)return;
  $("editid").value=x.id;$("title").value=x.title||"";$("description").value=x.description||"";
  $("code").value=x.code||"";$("date").value=x.date||"";$("time").value=x.time||"";
  $("link").value=x.link||"";$("imageurl").value=x.image_url||"";$("status").value=x.status||"Published";
+ $("category").value=x.category||"general";
  window.scrollTo({top:0,behavior:"smooth"});
 }
 async function saveItem(){
@@ -134,7 +143,7 @@ async function saveItem(){
   if(file.size>5*1024*1024)throw Error("Image must be under 5MB");
   image=await new Promise((resolve,reject)=>{const r=new FileReader();r.onload=()=>resolve(r.result);r.onerror=reject;r.readAsDataURL(file)});
  }
- await api("/api/save",{kind:current,id:$("editid").value,title:$("title").value,description:$("description").value,code:$("code").value,date:$("date").value,time:$("time").value,link:$("link").value,status:$("status").value,image,video,video_url:"",image_url:$("imageurl").value});
+ await api("/api/save",{kind:current,id:$("editid").value,title:$("title").value,description:$("description").value,code:$("code").value,date:$("date").value,time:$("time").value,link:$("link").value,status:$("status").value,category:$("category").value,image,video,video_url:"",image_url:$("imageurl").value});
  $("msg").textContent="Saved successfully.";resetForm();await load();
  }catch(e){$("msg").textContent=e.message;}
 }
