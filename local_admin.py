@@ -30,6 +30,19 @@ for k in KINDS:
     f=DATA/(k+".json")
     if not f.exists(): f.write_text("[]")
 
+
+with conn() as c:
+    c.execute("""CREATE TABLE IF NOT EXISTS visitor_events(
+        day TEXT NOT NULL,
+        visitor_hash TEXT NOT NULL,
+        period TEXT NOT NULL,
+        PRIMARY KEY(day, visitor_hash)
+    )""")
+    c.execute("""CREATE TABLE IF NOT EXISTS visitor_presence(
+        visitor_hash TEXT PRIMARY KEY,
+        last_seen REAL NOT NULL
+    )""")
+
 def read(k):
     try: return json.loads((DATA/(k+".json")).read_text())
     except: return []
@@ -55,7 +68,7 @@ class Handler(SimpleHTTPRequestHandler):
         self.end_headers(); self.wfile.write(raw)
     def body(self):
         n=int(self.headers.get("Content-Length",0))
-        if n>8*1024*1024: raise ValueError("Request too large")
+        if n>150*1024*1024: raise ValueError("Request too large (150MB maximum)")
         return json.loads(self.rfile.read(n) or b"{}")
     def cookie(self,name):
         for x in self.headers.get("Cookie","").split(";"):
@@ -91,6 +104,60 @@ class Handler(SimpleHTTPRequestHandler):
         self.end_headers()
     def do_GET(self):
         path=self.path.split("?",1)[0]
+
+        if path == "/api/visitor-stats":
+            now = time.time()
+            local = datetime.utcnow() + timedelta(hours=6)
+            day = local.strftime("%Y-%m-%d")
+            hour = local.hour
+            if 5 <= hour < 12:
+                period = "morning"
+            elif 12 <= hour < 17:
+                period = "afternoon"
+            elif 17 <= hour < 21:
+                period = "evening"
+            else:
+                period = "night"
+
+            forwarded = self.headers.get("X-Forwarded-For","")
+            ip = forwarded.split(",")[0].strip() or self.client_address[0]
+            ua = self.headers.get("User-Agent","")
+            visitor_hash = hashlib.sha256(
+                (ip + "|" + ua).encode()
+            ).hexdigest()
+
+            with conn() as c:
+                c.execute(
+                    "INSERT OR IGNORE INTO visitor_events VALUES(?,?,?)",
+                    (day, visitor_hash, period)
+                )
+                c.execute(
+                    """INSERT INTO visitor_presence VALUES(?,?)
+                    ON CONFLICT(visitor_hash) DO UPDATE SET last_seen=excluded.last_seen""",
+                    (visitor_hash, now)
+                )
+                total = c.execute(
+                    "SELECT COUNT(DISTINCT visitor_hash) FROM visitor_events"
+                ).fetchone()[0]
+                online = c.execute(
+                    "SELECT COUNT(*) FROM visitor_presence WHERE last_seen>?",
+                    (now-300,)
+                ).fetchone()[0]
+                rows = c.execute(
+                    "SELECT period,COUNT(*) FROM visitor_events WHERE day=? GROUP BY period",
+                    (day,)
+                ).fetchall()
+
+            periods = {k: 0 for k in ("morning","afternoon","evening","night")}
+            periods.update({r[0]:r[1] for r in rows})
+            return self.sendj({
+                "ok":True,
+                "total_visitors":total,
+                "online_now":online,
+                "periods":periods,
+                "date":day
+            })
+
         if path=="/api/me":
             u=self.visitor()
             return self.sendj({"logged_in":bool(u),"user":u})
@@ -170,6 +237,17 @@ class Handler(SimpleHTTPRequestHandler):
                 title=str(d.get("title","")).strip()
                 if not title: return self.sendj({"error":"Title is required"},400)
                 image_url=str(d.get("image_url","")); image=d.get("image","")
+                video_url=str(d.get("video_url","")); video=d.get("video","")
+                # TLT_VIDEO_UPLOAD_V1
+                if video:
+                    m=re.match(r"^data:video/mp4;base64,(.+)$",video,re.S)
+                    if not m: return self.sendj({"error":"Only MP4 video uploads are supported"},400)
+                    content=base64.b64decode(m.group(1),validate=True)
+                    if len(content)>100*1024*1024: return self.sendj({"error":"Video must be under 100MB"},400)
+                    fn=uuid.uuid4().hex+".mp4"
+                    (UPLOAD/fn).write_bytes(content)
+                    video_url="./admin_uploads/"+fn
+
                 if image:
                     m=re.match(r"^data:image/(png|jpeg|jpg|webp);base64,(.+)$",image,re.S)
                     if not m: return self.sendj({"error":"Invalid image"},400)
@@ -183,8 +261,9 @@ class Handler(SimpleHTTPRequestHandler):
                 item={"id":iid,"title":title,"description":str(d.get("description","")),
                   "code":str(d.get("code","")),"date":str(d.get("date","")),
                   "time":str(d.get("time","")),"link":str(d.get("link","")),
-                  "status":str(d.get("status","Published")),"image_url":image_url,"updated_at":now}
+                  "status":str(d.get("status","Published")),"image_url":image_url,"video_url":video_url,"updated_at":now}
                 old=next((x for x in items if x.get("id")==iid),None)
+                if old and not video_url: item["video_url"]=old.get("video_url","")
                 item["created_at"]=old.get("created_at",now) if old else now
                 items=[item if x.get("id")==iid else x for x in items]
                 if not old: items.insert(0,item)

@@ -38,7 +38,7 @@ textarea{min-height:90px}label{font-size:13px;color:#9bd9b2}
 <div id="datebox"><label>Date</label><input id="date" type="date"><label>Time</label><input id="time" type="time"></div>
 <div id="linkbox"><label>Live Match / External Link</label><input id="link" placeholder="https://..."></div>
 <label>Image / Thumbnail (max 5MB)</label><input id="image" type="file" accept="image/png,image/jpeg,image/webp">
-<label>Current image URL (optional)</label><input id="imageurl" placeholder="./admin_uploads/...">
+<label>Direct MP4 Video Upload (maximum 100MB)</label><input id="video" type="file" accept="video/mp4,.mp4"><p class="small">ফোন থেকে MP4 ভিডিও নির্বাচন করুন।</p><label>Current image URL (optional)</label><input id="imageurl" placeholder="./admin_uploads/...">
 <label>Status</label><select id="status"><option>Published</option><option>Draft</option><option>Live</option><option>Upcoming</option><option>Completed</option></select>
 <button onclick="saveItem()">SAVE</button> <button class="secondary" onclick="resetForm()">CLEAR</button>
 <p id="msg" class="small"></p>
@@ -55,7 +55,7 @@ async function api(url,data){
 }
 async function login(){
  try{await api("/api/login-admin",{password:$("password").value});$("login").style.display="none";$("app").style.display="block";$("logout").classList.remove("hidden");buildTabs();await load();
-  if(window.parent!==window)window.parent.postMessage("TLT_ADMIN_AUTH",location.origin);}
+  if(window.parent!==window)window.parent.postMessage("TLT_ADMIN_AUTH","https://forexnahid640-source.github.io");}
  catch(e){$("loginmsg").textContent=e.message;}
 }
 async function logout(){await api("/api/logout",{});location.reload();}
@@ -100,7 +100,7 @@ function render(){
  const list=records[current]||[];
  $("items").innerHTML=list.length?list.map(x=>`
  <div class="item">
- ${x.image_url?`<img src="${esc(x.image_url)}">`:""}
+ ${x.image_url?`<img src="${esc(x.image_url)}">`:""}${x.video_url?`<video controls playsinline preload="metadata" style="width:100%;max-height:220px"><source src="${esc(x.video_url)}" type="video/mp4"></video>`:""}
  <h3>${esc(x.title)}</h3><p>${esc(x.description)}</p>
  ${x.code?`<p><b>Map Code:</b> ${esc(x.code)}</p><button onclick="copyCode('${esc(x.code)}')">COPY MAP CODE</button>`:""}
  ${x.date||x.time?`<p>${esc(x.date)} ${esc(x.time)}</p>`:""}
@@ -112,7 +112,7 @@ function render(){
 async function copyCode(code){try{await navigator.clipboard.writeText(code);alert("Map code copied!")}catch(e){prompt("Copy map code:",code)}}
 function resetForm(){
  ["editid","title","description","code","date","time","link","imageurl"].forEach(x=>$(x).value="");
- $("image").value="";$("status").value="Published";$("msg").textContent="";fields();
+ $("image").value="";$("video").value="";$("status").value="Published";$("msg").textContent="";fields();
 }
 function editItem(id){
  const x=(records[current]||[]).find(v=>v.id===id);if(!x)return;
@@ -124,11 +124,17 @@ function editItem(id){
 async function saveItem(){
  try{
  const file=$("image").files[0];let image="";
+ const videoFile=$("video").files[0];let video="";
+ if(videoFile){
+  if(videoFile.type!=="video/mp4"&&!videoFile.name.toLowerCase().endsWith(".mp4"))throw Error("Select an MP4 video");
+  if(videoFile.size>100*1024*1024)throw Error("Video must be under 100MB");
+  video=await new Promise((resolve,reject)=>{const r=new FileReader();r.onload=()=>resolve(r.result);r.onerror=reject;r.readAsDataURL(videoFile)});
+ }
  if(file){
   if(file.size>5*1024*1024)throw Error("Image must be under 5MB");
   image=await new Promise((resolve,reject)=>{const r=new FileReader();r.onload=()=>resolve(r.result);r.onerror=reject;r.readAsDataURL(file)});
  }
- await api("/api/save",{kind:current,id:$("editid").value,title:$("title").value,description:$("description").value,code:$("code").value,date:$("date").value,time:$("time").value,link:$("link").value,status:$("status").value,image,image_url:$("imageurl").value});
+ await api("/api/save",{kind:current,id:$("editid").value,title:$("title").value,description:$("description").value,code:$("code").value,date:$("date").value,time:$("time").value,link:$("link").value,status:$("status").value,image,video,video_url:"",image_url:$("imageurl").value});
  $("msg").textContent="Saved successfully.";resetForm();await load();
  }catch(e){$("msg").textContent=e.message;}
 }
