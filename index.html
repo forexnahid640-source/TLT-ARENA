@@ -280,13 +280,44 @@ section{background:transparent !important}
  border-radius:3px
 }
 
+
+#tltSplash{z-index:100000;gap:14px;text-align:center;padding:24px}
+#tltSplash h2{opacity:1;animation:none;font-size:clamp(23px,5vw,34px);letter-spacing:2px}
+#tltSplash .welcome-intro{color:#b9d8c3;letter-spacing:3px;font-size:12px}
+#exploreNow{margin-top:12px;padding:15px 34px;border:2px solid #00ff66;border-radius:8px;background:#00ed65;color:#001b09;font-size:16px;font-weight:900;letter-spacing:1px;cursor:pointer;box-shadow:0 0 15px #00ed6580;animation:explorePulse 1.3s infinite}
+@keyframes explorePulse{50%{transform:scale(1.06);box-shadow:0 0 30px #00ff66}}
+#tltNewYear{display:none;position:fixed;inset:0;z-index:100001;overflow:hidden;background:radial-gradient(ellipse at center,#073b1b,#001006 65%,#000);align-items:center;justify-content:center;text-align:center;padding:20px}
+#tltNewYear.show{display:flex}
+.ny-content{position:relative;z-index:2;animation:nyAppear 1s ease both}
+.ny-title{font-family:Arial,sans-serif;font-size:clamp(28px,7vw,58px);font-weight:400;letter-spacing:3px;color:white;text-shadow:0 3px 18px #00ff66}
+.ny-year{font-family:Impact,'Arial Black',sans-serif;font-size:clamp(100px,25vw,220px);line-height:1.05;letter-spacing:5px;background:linear-gradient(180deg,#fff,#00ff66 48%,#00aaff 85%);-webkit-background-clip:text;background-clip:text;color:transparent;-webkit-text-stroke:1px #baffd0;filter:drop-shadow(0 0 18px #00ff6680)}
+.ny-message{font-size:clamp(12px,3vw,19px);letter-spacing:2px;color:white;line-height:1.6}
+.ny-balloon{position:absolute;bottom:-130px;width:42px;height:54px;border-radius:50% 50% 45% 45%;opacity:.9;animation:balloonRise linear infinite}
+.ny-balloon:after{content:"";position:absolute;left:19px;top:52px;width:1px;height:65px;background:#ffffff80}
+.ny-balloon:nth-child(6n+1){background:#ff3030}
+.ny-balloon:nth-child(6n+2){background:#168cff}
+.ny-balloon:nth-child(6n+3){background:#18d66b}
+.ny-balloon:nth-child(6n+4){background:white}
+.ny-balloon:nth-child(6n+5){background:#222;border:1px solid #aaa}
+.ny-balloon:nth-child(6n){background:#ffca28}
+@keyframes balloonRise{from{transform:translateY(0) rotate(-8deg)}to{transform:translateY(-125vh) rotate(12deg)}}
+@keyframes nyAppear{from{opacity:0;transform:scale(.8)}to{opacity:1;transform:scale(1)}}
 </style>
 </head>
 <body>\n
 <div id="tltSplash">
-<div class="splash-logo-wrap"><img src="./logo.png" alt="TLT ARENA Logo"></div>
-<h2><span>TLT</span> <span class="arena-word">ARENA</span></h2>
-<div class="voice-hint">TAP TO ENABLE VOICE</div>
+ <div class="splash-logo-wrap"><img src="./logo.png" alt="TLT ARENA Logo"></div>
+ <h2>WELCOME TO TLT ARENA</h2>
+ <p class="welcome-intro">THE HOME OF ESPORTS</p>
+ <button id="exploreNow" type="button">EXPLORE NOW</button>
+</div>
+<div id="tltNewYear" aria-hidden="true">
+ <div id="nyBalloons"></div>
+ <div class="ny-content">
+  <div class="ny-title">HAPPY NEW YEAR</div>
+  <div class="ny-year">2027</div>
+  <div class="ny-message">HAVE A GOOD JOURNEY WITH TLT ARENA</div>
+ </div>
 </div>
 
 <header>
@@ -437,37 +468,32 @@ if("serviceWorker" in navigator){
 
 <script>
 (function(){
- let closed=false, spoken=false;
- function speakWelcome(){
-  if(spoken || !('speechSynthesis' in window) ||
-     typeof SpeechSynthesisUtterance === 'undefined') return;
-  spoken=true;
-  window.speechSynthesis.cancel();
-  const msg=new SpeechSynthesisUtterance("Welcome to the new TLT ARENA.");
-  msg.lang="en-US";
-  msg.rate=0.92;
-  msg.pitch=0.78;
-  msg.volume=1;
-  const voices=window.speechSynthesis.getVoices();
-  const english=voices.find(v=>v.lang && v.lang.toLowerCase().startsWith("en"));
-  if(english) msg.voice=english;
-  window.speechSynthesis.speak(msg);
- }
- function closeSplash(){
-  if(closed)return;
-  closed=true;
-  const splash=document.getElementById("tltSplash");
-  if(splash){
-   splash.classList.add("splash-hide");
-   setTimeout(()=>splash.remove(),550);
-  }
- }
  const splash=document.getElementById("tltSplash");
- if(splash){
-  splash.addEventListener("pointerdown",speakWelcome,{once:true});
+ const button=document.getElementById("exploreNow");
+ const intro=document.getElementById("tltNewYear");
+ const balloons=document.getElementById("nyBalloons");
+ if(!splash||!button||!intro||!balloons)return;
+ for(let i=0;i<24;i++){
+  const el=document.createElement("span");
+  el.className="ny-balloon";
+  el.style.left=(i*4.4+Math.random()*2)+"%";
+  el.style.animationDuration=(7+Math.random()*8)+"s";
+  el.style.animationDelay=(-Math.random()*12)+"s";
+  balloons.appendChild(el);
  }
- setTimeout(speakWelcome,500);
- setTimeout(closeSplash,4000);
+ button.addEventListener("click",()=>{
+  button.disabled=true;
+  splash.classList.add("splash-hide");
+  setTimeout(()=>{
+   splash.remove();
+   intro.classList.add("show");
+   intro.setAttribute("aria-hidden","false");
+   setTimeout(()=>{
+    intro.classList.remove("show");
+    intro.remove();
+   },8500);
+  },550);
+ });
 })();
 </script>
 
@@ -479,7 +505,7 @@ function tltWaLink(label, message){
  return '<a class="action" style="display:block;text-align:center;margin:10px 0" href="'+url+'" target="_blank" rel="noopener">'+label+'</a>';
 }
 
-async function showTournamentBooking(mode){
+async async function showTournamentBooking(mode){
  const title=document.getElementById('modal-title');
  const content=document.getElementById('modal-content');
  let slots={br:{"5:00 PM":12,"8:00 PM":12,"11:00 PM":12},cs:{THURSDAY:12,FRIDAY:12},lone:{available:12}};
