@@ -288,7 +288,7 @@ section{background:transparent !important}
 @keyframes explorePulse{50%{transform:scale(1.06);box-shadow:0 0 30px #00ff66}}
 #tltNewYear{display:none;position:fixed;inset:0;z-index:100001;overflow:hidden;background:radial-gradient(ellipse at center,#073b1b,#001006 65%,#000);align-items:center;justify-content:center;text-align:center;padding:20px}
 #tltNewYear.show{display:flex}
-.ny-content{position:relative;z-index:2;animation:nyAppear 1s ease both}
+.ny-content{position:relative;z-index:2}
 .ny-title{font-family:Arial,sans-serif;font-size:clamp(28px,7vw,58px);font-weight:400;letter-spacing:3px;color:white;text-shadow:0 3px 18px #00ff66}
 .ny-year{font-family:Impact,'Arial Black',sans-serif;font-size:clamp(100px,25vw,220px);line-height:1.05;letter-spacing:5px;background:linear-gradient(180deg,#fff,#00ff66 48%,#00aaff 85%);-webkit-background-clip:text;background-clip:text;color:transparent;-webkit-text-stroke:1px #baffd0;filter:drop-shadow(0 0 18px #00ff6680)}
 .ny-message{font-size:clamp(12px,3vw,19px);letter-spacing:2px;color:white;line-height:1.6}
@@ -302,6 +302,33 @@ section{background:transparent !important}
 .ny-balloon:nth-child(6n){background:#ffca28}
 @keyframes balloonRise{from{transform:translateY(0) rotate(-8deg)}to{transform:translateY(-125vh) rotate(12deg)}}
 @keyframes nyAppear{from{opacity:0;transform:scale(.8)}to{opacity:1;transform:scale(1)}}
+
+/* FINAL EXPLORE AND NEW YEAR INTRO */
+#tltSplash{display:none!important}
+#events{display:none}
+body.tlt-show-explore #events{display:block}
+#exploreNow{
+ position:fixed;left:6%;bottom:22px;z-index:99998;
+ cursor:pointer;border:0;min-width:190px;
+ font-size:16px;letter-spacing:1px;
+ transition:box-shadow .25s,transform .25s;
+}
+#exploreNow:active,#exploreNow.glowing{
+ transform:scale(1.06);
+ box-shadow:0 0 12px #00ff66,0 0 30px #00ff66,0 0 55px #00ff6680!important;
+}
+#tltNewYear{opacity:0;backdrop-filter:blur(0)}
+#tltNewYear.show{display:flex;opacity:1}
+#tltNewYear .ny-content{
+ opacity:0;filter:blur(20px);transform:scale(.92);
+ animation:nyTwoSeconds 2s ease-in-out forwards;
+}
+@keyframes nyTwoSeconds{
+ 0%{opacity:0;filter:blur(20px);transform:scale(.92)}
+ 28%{opacity:1;filter:blur(0);transform:scale(1)}
+ 65%{opacity:1;filter:blur(0);transform:scale(1)}
+ 100%{opacity:0;filter:blur(22px);transform:scale(1.08)}
+}
 </style>
 </head>
 <body>\n
@@ -309,7 +336,6 @@ section{background:transparent !important}
  <div class="splash-logo-wrap"><img src="./logo.png" alt="TLT ARENA Logo"></div>
  <h2>WELCOME TO TLT ARENA</h2>
  <p class="welcome-intro">THE HOME OF ESPORTS</p>
- <button id="exploreNow" type="button">EXPLORE NOW</button>
 </div>
 <div id="tltNewYear" aria-hidden="true">
  <div id="nyBalloons"></div>
@@ -331,7 +357,7 @@ section{background:transparent !important}
 <small>THE HOME OF ESPORTS</small>
 <h1><span class="welcome-green">WELCOME</span> TO THE NEW TLT <span class="welcome-green">ARENA</span></h1>
 <p>Your destination for Free Fire esports, tournaments, teams and live matches.</p>
-<a class="action" href="#events">EXPLORE ARENA</a>
+<button class="action" id="exploreNow" type="button">EXPLORE NOW</button>
 </div>
 <div class="hero-image"><img src="banner.png" alt="TLT ARENA Banner"></div>
 </div>
@@ -468,31 +494,34 @@ if("serviceWorker" in navigator){
 
 <script>
 (function(){
- const splash=document.getElementById("tltSplash");
  const button=document.getElementById("exploreNow");
  const intro=document.getElementById("tltNewYear");
  const balloons=document.getElementById("nyBalloons");
- if(!splash||!button||!intro||!balloons)return;
+ if(!button||!intro||!balloons)return;
  for(let i=0;i<24;i++){
   const el=document.createElement("span");
   el.className="ny-balloon";
   el.style.left=(i*4.4+Math.random()*2)+"%";
-  el.style.animationDuration=(7+Math.random()*8)+"s";
-  el.style.animationDelay=(-Math.random()*12)+"s";
+  el.style.animationDuration="2s";
+  el.style.animationDelay="0s";
   balloons.appendChild(el);
  }
  button.addEventListener("click",()=>{
+  if(button.disabled)return;
   button.disabled=true;
-  splash.classList.add("splash-hide");
+  button.classList.add("glowing");
   setTimeout(()=>{
-   splash.remove();
    intro.classList.add("show");
    intro.setAttribute("aria-hidden","false");
    setTimeout(()=>{
     intro.classList.remove("show");
-    intro.remove();
-   },8500);
-  },550);
+    intro.setAttribute("aria-hidden","true");
+    document.body.classList.add("tlt-show-explore");
+    document.getElementById("events").scrollIntoView({behavior:"smooth"});
+    button.disabled=false;
+    button.classList.remove("glowing");
+   },2000);
+  },300);
  });
 })();
 </script>
