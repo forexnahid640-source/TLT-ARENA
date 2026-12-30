@@ -13,6 +13,17 @@ if not P.exists():
 PASSWORD=P.read_text().strip()
 DB=R/"accounts.sqlite3"
 KINDS=["maps","banners","news","matches","live","sitebanners"]
+SLOT_FILE=DATA/"tournament_slots.json"
+SLOT_DEFAULT={"br":{"5:00 PM":12,"8:00 PM":12,"11:00 PM":12},"cs":{"THURSDAY":12,"FRIDAY":12},"lone":{"available":12}}
+if not SLOT_FILE.exists(): SLOT_FILE.write_text(json.dumps(SLOT_DEFAULT,indent=2))
+def read_slots():
+    try:
+        x=json.loads(SLOT_FILE.read_text())
+        for k,v in SLOT_DEFAULT.items():
+            if k not in x: x[k]=v.copy()
+        return x
+    except: return json.loads(json.dumps(SLOT_DEFAULT))
+
 
 def conn():
     c=sqlite3.connect(DB); c.row_factory=sqlite3.Row
@@ -158,6 +169,8 @@ class Handler(SimpleHTTPRequestHandler):
                 "date":day
             })
 
+        if path=="/api/public-slots":
+            return self.sendj(read_slots())
         if path=="/api/me":
             u=self.visitor()
             return self.sendj({"logged_in":bool(u),"user":u})
@@ -166,6 +179,7 @@ class Handler(SimpleHTTPRequestHandler):
         if path.startswith("/api/"):
             if not self.admin(): return self.sendj({"error":"Admin login required"},401)
             kind=path.rsplit("/",1)[-1]
+            if kind=="slots": return self.sendj(read_slots())
             if kind in KINDS: return self.sendj(read(kind))
             if kind=="users":
                 with conn() as c:
@@ -221,6 +235,19 @@ class Handler(SimpleHTTPRequestHandler):
                 ADMIN_SESSIONS.discard(self.cookie("tltadmin"))
                 return self.sendj({"ok":True},extra={"Set-Cookie":self.setcookie("tltadmin","",0)})
             if not self.admin(): return self.sendj({"error":"Admin login required"},401)
+            if path=="/api/slots":
+                d=self.body()
+                data=d.get("slots",{})
+                try:
+                    clean={"br":{},"cs":{},"lone":{}}
+                    for key in ("5:00 PM","8:00 PM","11:00 PM"):
+                        clean["br"][key]=max(0,min(12,int(data["br"][key])))
+                    for key in ("THURSDAY","FRIDAY"):
+                        clean["cs"][key]=max(0,min(12,int(data["cs"][key])))
+                    clean["lone"]["available"]=max(0,min(12,int(data["lone"]["available"])))
+                    SLOT_FILE.write_text(json.dumps(clean,ensure_ascii=False,indent=2))
+                    return self.sendj({"ok":True,"slots":clean})
+                except: return self.sendj({"error":"Invalid slot numbers"},400)
             if path=="/api/user-action":
                 uid=str(d.get("id","")); action=d.get("action")
                 with conn() as c:

@@ -479,30 +479,30 @@ function tltWaLink(label, message){
  return '<a class="action" style="display:block;text-align:center;margin:10px 0" href="'+url+'" target="_blank" rel="noopener">'+label+'</a>';
 }
 
-function showTournamentBooking(mode){
+async function showTournamentBooking(mode){
  const title=document.getElementById('modal-title');
  const content=document.getElementById('modal-content');
+ let slots={br:{"5:00 PM":12,"8:00 PM":12,"11:00 PM":12},cs:{THURSDAY:12,FRIDAY:12},lone:{available:12}};
+ try{const r=await fetch(TLT_NEWS_API+'/api/public-slots');if(r.ok)slots=await r.json();}catch(e){}
  let html='';
-
- if(mode==='br'){
-  title.textContent='BR RANK BOOKING';
-  html='<p>প্রতিটি সময়ে ১২টি স্লট রয়েছে। আপনার পছন্দের সময় নির্বাচন করুন:</p>';
-  html+=tltWaLink('5:00 PM — 12 SLOTS','Hello TLT ARENA, I want to book a BR Rank slot at 5:00 PM. Please confirm availability.');
-  html+=tltWaLink('8:00 PM — 12 SLOTS','Hello TLT ARENA, I want to book a BR Rank slot at 8:00 PM. Please confirm availability.');
-  html+=tltWaLink('11:00 PM — 12 SLOTS','Hello TLT ARENA, I want to book a BR Rank slot at 11:00 PM. Please confirm availability.');
- }else if(mode==='cs'){
-  title.textContent='CS RANK BOOKING';
-  html='<p>CS Rank বুকিং প্রতি সপ্তাহে শুধু বৃহস্পতিবার ও শুক্রবার চালু থাকে। দিন নির্বাচন করুন:</p>';
-  html+=tltWaLink('THURSDAY','Hello TLT ARENA, I want to book a CS Rank slot for Thursday. Please confirm availability.');
-  html+=tltWaLink('FRIDAY','Hello TLT ARENA, I want to book a CS Rank slot for Friday. Please confirm availability.');
- }else if(mode==='lone'){
-  title.textContent='LONE WOLF BOOKING';
-  html='<p>Lone Wolf বুকিংয়ের সময়: প্রতিদিন সকাল ৮টা থেকে ১০টা।</p>';
-  html+=tltWaLink('BOOK LONE WOLF','Hello TLT ARENA, I want to book a Lone Wolf match between 8:00 AM and 10:00 AM. Please confirm availability.');
+ function slotLink(label,message,count){
+  if(Number(count)<=0)return '<div class="action" style="display:block;text-align:center;margin:10px 0;opacity:.65">SLOT FULL</div>';
+  return tltWaLink(label+' — '+count+' SLOTS AVAILABLE',message);
  }
-
- content.innerHTML=html;
- document.getElementById('message').style.display='flex';
+ if(mode==='br'){
+  title.textContent='BR RANK BOOKING';html='<p>আপনার পছন্দের সময় নির্বাচন করুন:</p>';
+  html+=slotLink('5:00 PM','Hello TLT ARENA, I want to book a BR Rank slot at 5:00 PM. Please confirm availability.',slots.br['5:00 PM']);
+  html+=slotLink('8:00 PM','Hello TLT ARENA, I want to book a BR Rank slot at 8:00 PM. Please confirm availability.',slots.br['8:00 PM']);
+  html+=slotLink('11:00 PM','Hello TLT ARENA, I want to book a BR Rank slot at 11:00 PM. Please confirm availability.',slots.br['11:00 PM']);
+ }else if(mode==='cs'){
+  title.textContent='CS RANK BOOKING';html='<p>বৃহস্পতিবার ও শুক্রবার:</p>';
+  html+=slotLink('THURSDAY','Hello TLT ARENA, I want to book a CS Rank slot for Thursday. Please confirm availability.',slots.cs.THURSDAY);
+  html+=slotLink('FRIDAY','Hello TLT ARENA, I want to book a CS Rank slot for Friday. Please confirm availability.',slots.cs.FRIDAY);
+ }else if(mode==='lone'){
+  title.textContent='LONE WOLF BOOKING';html='<p>প্রতিদিন সকাল ৮টা থেকে ১০টা।</p>';
+  html+=slotLink('BOOK LONE WOLF','Hello TLT ARENA, I want to book a Lone Wolf match between 8:00 AM and 10:00 AM. Please confirm availability.',slots.lone.available);
+ }
+ content.innerHTML=html;document.getElementById('message').style.display='flex';
 }
 
 function toggleTournamentMenu(event){

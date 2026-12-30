@@ -50,10 +50,14 @@ textarea{min-height:90px}label{font-size:13px;color:#9bd9b2}
 <button onclick="saveItem()">SAVE</button> <button class="secondary" onclick="resetForm()">CLEAR</button>
 <p id="msg" class="small"></p>
 </div>
-<h2>Saved Items</h2><div id="items" class="grid"></div><div id="userPanel" style="display:none"><h2>REGISTERED USERS</h2><div id="userItems" class="grid"></div></div>
+<div id="slotPanel" class="panel" style="display:none"><h2>TOURNAMENT SLOT CONTROL</h2><p class="small">প্রতিটি সময়ের অবশিষ্ট স্লট ০ থেকে ১২-এর মধ্যে দিন। ০ হলে SLOT FULL দেখাবে।</p><div class="grid">
+<div><h3>BR RANK</h3><label>5:00 PM — Available</label><input id="br5" type="number" min="0" max="12"><label>8:00 PM — Available</label><input id="br8" type="number" min="0" max="12"><label>11:00 PM — Available</label><input id="br11" type="number" min="0" max="12"></div>
+<div><h3>CS RANK</h3><label>THURSDAY — Available</label><input id="cst" type="number" min="0" max="12"><label>FRIDAY — Available</label><input id="csf" type="number" min="0" max="12"></div>
+<div><h3>LONE WOLF</h3><label>Daily — Available</label><input id="lone" type="number" min="0" max="12"></div></div><button onclick="saveSlots()">SAVE SLOT AVAILABILITY</button><p id="slotmsg" class="small"></p></div>
+<h2 id="savedHeading">Saved Items</h2><div id="items" class="grid"></div><div id="userPanel" style="display:none"><h2>REGISTERED USERS</h2><div id="userItems" class="grid"></div></div>
 </div>
 <script>
-const names={maps:"CRAFTLAND MISSION",banners:"BANNER MANAGEMENT",news:"NEWS MANAGEMENT",matches:"MATCH SCHEDULE",live:"LIVE MATCH MANAGEMENT",sitebanners:"WEBSITE BANNER IMAGES",users:"USER MANAGEMENT"};
+const names={maps:"CRAFTLAND MISSION",banners:"BANNER MANAGEMENT",news:"NEWS MANAGEMENT",matches:"MATCH SCHEDULE",live:"LIVE MATCH MANAGEMENT",sitebanners:"WEBSITE BANNER IMAGES",slots:"TOURNAMENT SLOTS",users:"USER MANAGEMENT"};
 let current="maps", records={};
 const $=id=>document.getElementById(id);
 async function api(url,data){
@@ -116,6 +120,12 @@ function render(){
  <p class="small">Status: ${esc(x.status)}</p>
  <div class="actions"><button onclick="editItem('${esc(x.id)}')">EDIT</button><button class="danger" onclick="deleteItem('${esc(x.id)}')">DELETE</button></div>
  </div>`).join(""):"<p class='small'>No items added yet.</p>";
+}
+async function saveSlots(){
+ try{
+  const slots={br:{"5:00 PM":$("br5").value,"8:00 PM":$("br8").value,"11:00 PM":$("br11").value},cs:{THURSDAY:$("cst").value,FRIDAY:$("csf").value},lone:{available:$("lone").value}};
+  await api("/api/slots",{slots});$("slotmsg").textContent="Slot availability saved successfully.";
+ }catch(e){$("slotmsg").textContent=e.message;}
 }
 async function copyCode(code){try{await navigator.clipboard.writeText(code);alert("Map code copied!")}catch(e){prompt("Copy map code:",code)}}
 function resetForm(){
